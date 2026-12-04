@@ -36,8 +36,13 @@ function seekByClick(event) {
 const members = ref(ROOM_MEMBERS.map((member) => ({ ...member })))
 const online = computed(() => members.value.filter((member) => member.online))
 const owner = computed(() => members.value.find((member) => member.host))
-const rosterOpen = ref(!window.matchMedia('(max-width: 1000px)').matches)
+const rosterOpen = ref(false)
 const rosterSummary = ref(null)
+const rosterPanel = ref(null)
+
+function dismissRoster(event) {
+  if (!rosterPanel.value?.contains(event.target)) rosterOpen.value = false
+}
 
 function memberState(member) {
   if (member.host) return 'создатель · ведёт'
@@ -129,6 +134,7 @@ function leaveRoom() {
 }
 
 onMounted(() => {
+  document.addEventListener('pointerdown', dismissRoster)
   if (linkedFilm) document.title = `Комната «${film.title}» — MovieTG`
   scrollChatToBottom()
   const el = chatBody.value
@@ -141,6 +147,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  document.removeEventListener('pointerdown', dismissRoster)
   window.clearInterval(playbackTimer)
   window.clearTimeout(leaveTimer)
 })
@@ -212,6 +219,28 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
+
+        <div class="roomdetails">
+          <section class="panel" aria-labelledby="roomFilmTitle">
+            <div class="panel__head">
+              <h3 id="roomFilmTitle">Фильм комнаты</h3>
+              <span class="mono" id="roomFilmDuration">{{ duration }}</span>
+            </div>
+            <div class="roomfilm">
+              <a class="roomfilm__art" href="catalog.html" aria-label="Открыть в каталоге">
+                <img id="sideArt" :src="art" alt="">
+              </a>
+              <div class="roomfilm__body">
+                <span class="roomfilm__title" id="sideTitle">{{ film.title }}</span>
+                <span class="roomfilm__meta" id="roomFilmMeta">{{ film.year }} · {{ film.rating.toFixed(1) }} · {{ film.genres[0] }}</span>
+                <a class="roomfilm__link" href="catalog.html">
+                  Сменить фильм
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
 
       <aside class="roomside" aria-label="Управление комнатой и чат">
@@ -224,7 +253,7 @@ onUnmounted(() => {
         </div>
 
         <div class="roomconversation">
-          <details class="roomroster" id="membersPanel" :open="rosterOpen" @keydown.esc="closeRoster">
+          <details class="roomroster" id="membersPanel" ref="rosterPanel" :open="rosterOpen" @keydown.esc="closeRoster">
             <summary class="roompeople" ref="rosterSummary" @click.prevent="rosterOpen = !rosterOpen">
               <span class="roompeople__label">Участники <span class="roompeople__count" data-member-count>{{ members.length }}</span></span>
               <span class="roompeople__faces" id="roomFaces" aria-hidden="true">
@@ -290,7 +319,7 @@ onUnmounted(() => {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
             </span>
           </button>
-          <div class="settings__body" id="settingsBody">
+          <div class="settings__body" id="settingsBody" :inert="!settingsOpen">
             <div class="settings__inner">
               <div class="settings__content">
                 <div class="settings__field">
@@ -344,26 +373,5 @@ onUnmounted(() => {
       </aside>
     </div>
 
-    <div class="roomdetails">
-      <section class="panel" aria-labelledby="roomFilmTitle">
-        <div class="panel__head">
-          <h3 id="roomFilmTitle">Фильм комнаты</h3>
-          <span class="mono" id="roomFilmDuration">{{ duration }}</span>
-        </div>
-        <div class="roomfilm">
-          <a class="roomfilm__art" href="catalog.html" aria-label="Открыть в каталоге">
-            <img id="sideArt" :src="art" alt="">
-          </a>
-          <div class="roomfilm__body">
-            <span class="roomfilm__title" id="sideTitle">{{ film.title }}</span>
-            <span class="roomfilm__meta" id="roomFilmMeta">{{ film.year }} · {{ film.rating.toFixed(1) }} · {{ film.genres[0] }}</span>
-            <a class="roomfilm__link" href="catalog.html">
-              Сменить фильм
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-            </a>
-          </div>
-        </div>
-      </section>
-    </div>
   </div>
 </template>

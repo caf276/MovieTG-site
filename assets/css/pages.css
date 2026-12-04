@@ -807,7 +807,9 @@ body[data-page="room"] {
 
 .roomside {
   display: grid;
-  grid-template-rows: auto minmax(390px, 1fr) auto;
+  /* Give chat its own height so the accordion only grows below it. */
+  grid-template-rows: auto max(390px, calc(100dvh - var(--header-h) - 2 * var(--room-inset) - 112px)) auto;
+  align-content: start;
   gap: var(--sp-2);
 }
 
@@ -822,7 +824,6 @@ body[data-page="room"] {
 .roomdetails {
   display: grid;
   gap: var(--sp-3);
-  width: calc(100% - var(--room-chat-width) - var(--sp-4));
   min-width: 0;
   margin-top: var(--sp-4);
 }
@@ -1227,8 +1228,10 @@ body[data-page="room"] {
   transform: none;
 }
 
-/* Список открыт на широком экране, длинный состав прокручивается в своей зоне. */
+/* Список раскрывается поверх чата, не меняя его размеров. */
 .roomroster {
+  position: relative;
+  z-index: 1;
   border-bottom: 1px solid var(--line);
 }
 .roompeople {
@@ -1260,10 +1263,16 @@ body[data-page="room"] {
 }
 
 .roomroster .panel__body {
-  max-height: calc(var(--room-member-height) * var(--room-visible-members));
+  position: absolute;
+  inset: 100% -1px auto;
+  max-height: calc(var(--room-member-height) * var(--room-visible-members) + 2px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 var(--sp-2);
+  background: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  box-shadow: var(--shadow-card);
 }
 
 .roomroster .member {
@@ -1881,9 +1890,7 @@ body[data-page="room"] {
   .roomside {
     grid-template-rows: auto clamp(400px, 58svh, 540px) auto;
   }
-  .roomdetails {
-    width: 100%;
-  }
+
 }
 
 @media (max-width: 1080px) {
