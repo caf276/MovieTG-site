@@ -1,0 +1,17 @@
+import { createApp, h } from 'vue';
+import AppShell from './components/AppShell.vue';
+import HomePage from './pages/HomePage.vue';
+import CatalogPage from './pages/CatalogPage.vue';
+import RoomPage from './pages/RoomPage.vue';
+import ProfilePage from './pages/ProfilePage.vue';
+import ComponentsPage from './pages/ComponentsPage.vue';
+import '../assets/css/core.css';
+import '../assets/css/ui.css';
+import '../assets/css/pages.css';
+
+const pages = { home: HomePage, catalog: CatalogPage, room: RoomPage, profile: ProfilePage, components: ComponentsPage };
+const page = document.body.dataset.page;
+createApp({
+  components: { AppShell },
+  render() { return h(AppShell, { page }, { default: () => h(pages[page]) }); },
+}).mount('#app');

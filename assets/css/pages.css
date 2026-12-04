@@ -1109,7 +1109,7 @@
   margin-left: auto;
 }
 
-.msg__nick
+.msg__nick {
   font-size: var(--t-xs);
   font-weight: 700;
   color: var(--text);

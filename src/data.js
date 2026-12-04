@@ -4,7 +4,7 @@
    структура полей совпадает с будущим ответом /api/v1/...
    ============================================================ */
 
-window.FILMS = [
+export const FILMS = [
   { id: "dune-2", title: "Дюна: Часть вторая", orig: "Dune: Part Two", year: 2024, rating: 8.5, genres: ["фантастика", "приключения", "драма"], country: ["США", "Канада"], runtime: 166,
     logline: "Пол Атрейдес идёт по лезвию между пророчеством и местью, а пустыня забирает всё, что он любит." },
   { id: "oppenheimer", title: "Оппенгеймер", orig: "Oppenheimer", year: 2023, rating: 8.5, genres: ["биография", "драма", "триллер"], country: ["США", "Великобритания"], runtime: 180,
@@ -110,10 +110,10 @@ window.FILMS = [
 ];
 
 /* Постеры и палитры подтягиваются по id */
-window.POSTER = (id) => `assets/posters/${id}.jpg`;
+export const POSTER = (id) => `assets/posters/${id}.jpg`;
 
 /* ---- Прогресс «Продолжить просмотр» ---- */
-window.CONTINUE = [
+export const CONTINUE = [
   { id: "dune-2", progress: 51, left: "1 ч 22 мин", ep: null },
   { id: "blade-runner-2049", progress: 18, left: "2 ч 14 мин", ep: null },
   { id: "parasite", progress: 74, left: "34 мин", ep: null },
@@ -122,7 +122,7 @@ window.CONTINUE = [
 ];
 
 /* ---- Комнаты ---- */
-window.ROOMS = [
+export const ROOMS = [
   { id: "night-of-dune", film: "dune-2", title: "Ночь Дюны", host: "nika", members: 5, private: false, moment: "01:24:38", mood: "обсуждаем финал" },
   { id: "neon-club", film: "blade-runner-2049", title: "Неоновый клуб", host: "maks", members: 3, private: false, moment: "00:42:11", mood: "без спойлеров" },
   { id: "ghibli-sunday", film: "spirited-away", title: "Джибли-воскресенье", host: "polina", members: 8, private: false, moment: "00:18:52", mood: "первый раз смотрим" },
@@ -130,7 +130,7 @@ window.ROOMS = [
 ];
 
 /* ---- Пользователи ---- */
-window.USERS = {
+export const USERS = {
   nika: { name: "Ника Соколова", nick: "nika.frames", avatar: "nika", level: 34, rank: "Режиссёр II", title: "Полуночный зритель" },
   maks: { name: "Максим Орлов", nick: "maks_kadr", avatar: "maks", level: 27, rank: "Монтажёр II", title: "Неоновый житель" },
   polina: { name: "Полина Ветрова", nick: "polina.zip", avatar: "polina", level: 41, rank: "Кинокритик III", title: "Хранитель аниме" },
@@ -144,7 +144,7 @@ window.USERS = {
 };
 
 /* ---- Участники комнаты (страница «Комната») ---- */
-window.ROOM_MEMBERS = [
+export const ROOM_MEMBERS = [
   { user: "nika", host: true, online: true, time: "01:24:38", followed: true, lag: false },
   { user: "maks", host: false, online: true, time: "01:24:38", followed: true, lag: false },
   { user: "polina", host: false, online: true, time: "01:24:31", followed: false, lag: false },
@@ -153,7 +153,7 @@ window.ROOM_MEMBERS = [
 ];
 
 /* ---- Чат ---- */
-window.CHAT = [
+export const CHAT = [
   { type: "sys", text: "Комната создана · фильм синхронизирован у всех участников" },
   { user: "nika", time: "21:04", text: "поехали, я на паузу только на чай" },
   { user: "maks", time: "21:04", text: "готов, звук проверь у себя — у меня в 5.1 слишком громко" },
@@ -167,7 +167,7 @@ window.CHAT = [
 ];
 
 /* ---- Достижения ---- */
-window.ACHIEVEMENTS = [
+export const ACHIEVEMENTS = [
   { icon: "crown", name: "Хозяин вечера", desc: "Провёл 25 комнат с 3+ участниками", gold: true },
   { icon: "moon", name: "Полуночный зритель", desc: "100 часов просмотра после 00:00", gold: true },
   { icon: "flame", name: "Марафонец", desc: "5 фильмов подряд за одну сессию", gold: false },
@@ -179,7 +179,7 @@ window.ACHIEVEMENTS = [
 ];
 
 /* ---- Библиотека профиля ---- */
-window.LIBRARY = {
+export const LIBRARY = {
   watching: ["dune-2", "blade-runner-2049", "parasite", "eeaao"],
   will: ["poor-things", "anatomy-fall", "challengers", "civil-war", "green-knight", "midsommar"],
   watched: ["oppenheimer", "interstellar", "inception", "la-la-land", "whiplash", "spirited-away", "your-name", "past-lives", "matrix", "fellowship", "prisoners", "aftersun"],
@@ -197,8 +197,10 @@ window.LIBRARY = {
 };
 
 /* ---- Подборки ---- */
-window.COLLECTIONS = [
+export const COLLECTIONS = [
   { id: "love", title: "Любовь на плёнке", desc: "Пять историй о том, как близко можно подойти и не коснуться.", films: ["past-lives", "la-la-land", "before-sunrise", "eternal-sunshine", "lost-in-translation"] },
   { id: "fantasy", title: "Магия и хаос", desc: "Пять миров, где правила придумывают на ходу.", films: ["fellowship", "pans-labyrinth", "green-knight", "shape-of-water", "spirited-away"] },
   { id: "neon", title: "Неон и сталь", desc: "Пять ночных городов, дождь и очень мало слов.", films: ["blade-runner-2049", "matrix", "drive", "nightcrawler", "john-wick"] },
 ];
+/* Доминирующие цвета постера — используются для ambient-подсветки карточек */
+export const PALETTE = {"aftersun": ["#7B8F97", "#625957"], "alien-romulus": ["#C10F0C", "#210A09"], "anatomy-fall": ["#280101", "#4C0203"], "arrival": ["#21221E", "#766C58"], "avatar-2": ["#181C2D", "#3B3136"], "before-sunrise": ["#3D1814", "#B28774"], "blade-runner-2049": ["#071E42", "#C02C28"], "challengers": ["#392A25", "#8A6759"], "civil-war": ["#1B1C19", "#877F66"], "drive": ["#222526", "#CCCFB5"], "dune-2": ["#371A0A", "#894D13"], "dune": ["#6F9A91", "#3F2E26"], "eeaao": ["#2B141C", "#6A1018"], "eternal-sunshine": ["#2C2B2F", "#D3D9E7"], "fellowship": ["#2B2C18", "#605631"], "fight-club": ["#865644", "#39231E"], "furiosa": ["#933C13", "#421C0F"], "fury-road": ["#272929", "#F5C13E"], "gladiator-2": ["#644630", "#241B18"], "gone-girl": ["#898B86", "#1A2A38"], "gotg3": ["#33245A", "#CC9FA3"], "grand-budapest": ["#271C23", "#582720"], "green-knight": ["#B31110", "#580D0C"], "inception": ["#010F1A", "#183F50"], "interstellar": ["#2C343A", "#A9B6BD"], "john-wick-4": ["#AC867B", "#311816"], "john-wick": ["#0B1C25", "#4C7181"], "la-la-land": ["#04032D", "#2A1A6E"], "lost-in-translation": ["#2A1F16", "#814826"], "master-margarita": ["#1C344D", "#121227"], "matrix": ["#252123", "#6E667F"], "maverick": ["#2C291E", "#7F6B4A"], "midsommar": ["#986739", "#464122"], "nightcrawler": ["#13171A", "#1F2725"], "no-country": ["#2A2C29", "#82684E"], "oppenheimer": ["#350906", "#1A0504"], "pans-labyrinth": ["#1E1A17", "#362E28"], "parasite": ["#142123", "#537E5D"], "past-lives": ["#14171A", "#6F665A"], "poor-things": ["#A5B5BF", "#4A4141"], "prisoners": ["#151C24", "#293843"], "rogue-one": ["#131F29", "#C8D7D0"], "shape-of-water": ["#04142C", "#093042"], "sicario": ["#9CAE51", "#333014"], "social-network": ["#1F272D", "#1A252C"], "spiderverse-2": ["#170E1D", "#501E3E"], "spirited-away": ["#282120", "#473730"], "tenet": ["#1F1F24", "#57697A"], "the-batman": ["#5F1707", "#DD832F"], "whiplash": ["#1F1619", "#3B4A53"], "your-name": ["#4697CA", "#1A436E"]};

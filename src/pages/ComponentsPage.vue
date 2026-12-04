@@ -1,3 +1,8 @@
+<script setup>
+import { toast } from '../shared.js';
+</script>
+
+<template>
 <div class="wrap kit">
   <header class="kit__head">
     <span class="eyebrow">ui kit · v1.0</span>
@@ -217,9 +222,9 @@
     <div class="kit__label">08 — Оверлеи</div>
     <p style="color:var(--text-dim);max-width:62ch;margin-bottom:16px">Авторизация и регистрация живут в одном модальном окне с размытым затемнением. Внутри — переключатель режима, поля с состояниями ошибки и вход через VK ID / Google.</p>
     <div class="kit__row">
-      <button class="btn btn--primary" type="button" onclick="window.openAuth && window.openAuth('login')">Открыть «Вход»</button>
-      <button class="btn btn--ghost" type="button" onclick="window.openAuth && window.openAuth('signup')">Открыть «Регистрация»</button>
-      <button class="btn btn--quiet" type="button" onclick="window.toast('Ссылка скопирована')">Показать тост</button>
+      <button class="btn btn--primary" type="button" data-auth="login">Открыть «Вход»</button>
+      <button class="btn btn--ghost" type="button" data-auth="signup">Открыть «Регистрация»</button>
+      <button class="btn btn--quiet" type="button" @click="toast('Ссылка скопирована')">Показать тост</button>
     </div>
   </section>
 
@@ -236,3 +241,4 @@
     </div>
   </section>
 </div>
+</template>
