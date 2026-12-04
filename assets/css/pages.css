@@ -733,15 +733,21 @@
    КОМНАТА
    ============================================================ */
 
+/* Шапка и комната используют общие поля широкой сетки. */
+body[data-page="room"] {
+  --wrap: 1800px;
+  --pad: clamp(16px, 2vw, 32px);
+}
+
 .roompage {
   --room-chat-width: clamp(332px, 25vw, 400px);
   --room-inset: var(--sp-4);
-  max-width: 1800px;
-  padding: var(--room-inset) clamp(16px, 2vw, 32px) var(--sp-8);
+  padding-block: var(--room-inset) var(--sp-8);
 }
 
 .roomstage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   min-height: calc(100dvh - var(--header-h) - 1px - 2 * var(--room-inset));
 }
@@ -1939,6 +1945,9 @@
 }
 
 @media (max-width: 560px) {
+  .roomhead > .row {
+    flex-wrap: wrap;
+  }
   .sechead {
     flex-direction: column;
     align-items: flex-start;
