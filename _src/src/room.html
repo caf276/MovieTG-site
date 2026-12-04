@@ -1,12 +1,12 @@
 <div class="wrap roompage">
-  <div class="roomstage">
-    <div class="roomhead">
-      <div style="min-width:0">
-        <a class="roomhead__back" href="index.html#rooms">
+  <div class="roomlayout">
+    <div class="roomscreen">
+      <header class="roomhead">
+        <a class="roomhead__back" href="index.html#rooms" aria-label="Все комнаты" title="Все комнаты">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>
-          Все комнаты
+          <span class="roomhead__back-label">Все комнаты</span>
         </a>
-        <h1 class="roomhead__title" id="roomTitle" style="margin-top:10px">Ночь Дюны</h1>
+        <h1 class="roomhead__title" id="roomTitle">Ночь Дюны</h1>
         <div class="roomhead__sub">
           <span class="roomhead__host" id="roomHost">Ведёт nika.frames</span>
           <button class="roomhead__access" id="roomAccess" type="button" aria-controls="settingsBody">
@@ -14,18 +14,8 @@
             Открытая комната
           </button>
         </div>
-      </div>
-      <div class="spacer"></div>
-      <div class="row">
-        <button class="btn btn--primary btn--sm" id="inviteBtn" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="17.5" cy="6" r="2.8"/><circle cx="6.5" cy="12" r="2.8"/><circle cx="17.5" cy="18" r="2.8"/><path d="M9 10.8l6-3.2M9 13.2l6 3.2"/></svg>
-          Пригласить
-        </button>
-        <button class="btn btn--quiet btn--sm" id="leaveBtn" type="button">Выйти из комнаты</button>
-      </div>
-    </div>
+      </header>
 
-    <div class="roomlayout">
       <!-- ============ ПЛЕЕР ============ -->
       <div class="player" id="player" style="--film-glow:rgba(137,77,19,.5)">
         <div class="player__stage">
@@ -74,8 +64,18 @@
           </div>
         </div>
       </div>
+    </div>
 
-      <aside class="roomconversation" aria-label="Участники и чат">
+    <aside class="roomside" aria-label="Управление комнатой и чат">
+      <div class="roomactions" role="group" aria-label="Действия комнаты">
+        <button class="btn btn--primary btn--sm" id="inviteBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="17.5" cy="6" r="2.8"/><circle cx="6.5" cy="12" r="2.8"/><circle cx="17.5" cy="18" r="2.8"/><path d="M9 10.8l6-3.2M9 13.2l6 3.2"/></svg>
+          Пригласить
+        </button>
+        <button class="btn btn--quiet btn--sm" id="leaveBtn" type="button">Выйти из комнаты</button>
+      </div>
+
+      <div class="roomconversation">
         <details class="roomroster" id="membersPanel">
           <summary class="roompeople">
             <span class="roompeople__label">Участники <span class="roompeople__count" data-member-count>5</span></span>
@@ -99,12 +99,71 @@
             </button>
           </form>
         </section>
-      </aside>
-    </div>
+      </div>
+
+      <section class="settings" id="settingsPanel">
+        <button class="settings__toggle" id="settingsToggle" type="button" aria-expanded="false" aria-controls="settingsBody">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.2M12 18.8V21M4.2 7.5l1.9 1.1M17.9 15.4l1.9 1.1M4.2 16.5l1.9-1.1M17.9 8.6l1.9-1.1"/></svg>
+          <h3>Настройки комнаты</h3>
+          <span class="settings__chev">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+          </span>
+        </button>
+        <div class="settings__body" id="settingsBody">
+          <div class="settings__inner">
+            <div class="settings__content">
+              <div class="settings__field">
+                <span class="field__label">Название комнаты</span>
+                <input class="input" value="Ночь Дюны" aria-label="Название комнаты">
+              </div>
+
+              <div class="settings__field">
+                <span class="field__label">Приватность</span>
+                <div class="segmented" id="privacySeg">
+                  <button class="segmented__btn is-on" data-privacy="open" type="button">Открытая</button>
+                  <button class="segmented__btn" data-privacy="private" type="button">Приватная</button>
+                </div>
+                <div class="is-hidden" id="passWrap" style="margin-top:8px">
+                  <input class="input" value="kino2026" aria-label="Пароль комнаты" placeholder="Пароль комнаты">
+                </div>
+              </div>
+
+              <div class="settings__field">
+                <span class="field__label">Кто управляет плеером</span>
+                <div class="segmented" id="controlSeg">
+                  <button class="segmented__btn is-on" data-ctl="host" type="button">Только я</button>
+                  <button class="segmented__btn" data-ctl="all" type="button">Все</button>
+                </div>
+              </div>
+
+              <div class="settings__row">
+                <span>Медленный режим чата</span>
+                <label class="switch"><input type="checkbox"><span class="sr-only">Медленный режим чата</span></label>
+              </div>
+              <div class="settings__row">
+                <span>Скрывать спойлеры</span>
+                <label class="switch"><input type="checkbox" checked><span class="sr-only">Скрывать спойлеры</span></label>
+              </div>
+
+              <div class="settings__field">
+                <span class="field__label">Ссылка-приглашение</span>
+                <div class="invite">
+                  <input id="inviteLink" readonly value="movietg.ru/r/nd-4821" aria-label="Ссылка-приглашение">
+                  <button class="iconbtn" id="copyLink" type="button" aria-label="Скопировать ссылку" style="width:36px;height:36px;flex:0 0 auto">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-6A3.5 3.5 0 0 0 3 6.5v6A2.5 2.5 0 0 0 5.5 15"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <button class="btn btn--danger btn--block btn--sm" id="closeRoom" type="button">Закрыть комнату для всех</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
   </div>
 
   <div class="roomdetails">
-
     <section class="panel" aria-labelledby="roomFilmTitle">
       <div class="panel__head">
         <h3 id="roomFilmTitle">Фильм комнаты</h3>
@@ -121,66 +180,6 @@
             Сменить фильм
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
           </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="settings" id="settingsPanel">
-      <button class="settings__toggle" id="settingsToggle" type="button" aria-expanded="false" aria-controls="settingsBody">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.2M12 18.8V21M4.2 7.5l1.9 1.1M17.9 15.4l1.9 1.1M4.2 16.5l1.9-1.1M17.9 8.6l1.9-1.1"/></svg>
-        <h3>Настройки комнаты</h3>
-        <span class="settings__chev">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
-        </span>
-      </button>
-      <div class="settings__body" id="settingsBody">
-        <div class="settings__inner">
-          <div class="settings__content">
-            <div class="settings__field">
-              <span class="field__label">Название комнаты</span>
-              <input class="input" value="Ночь Дюны" aria-label="Название комнаты">
-            </div>
-
-            <div class="settings__field">
-              <span class="field__label">Приватность</span>
-              <div class="segmented" id="privacySeg">
-                <button class="segmented__btn is-on" data-privacy="open" type="button">Открытая</button>
-                <button class="segmented__btn" data-privacy="private" type="button">Приватная</button>
-              </div>
-              <div class="is-hidden" id="passWrap" style="margin-top:8px">
-                <input class="input" value="kino2026" aria-label="Пароль комнаты" placeholder="Пароль комнаты">
-              </div>
-            </div>
-
-            <div class="settings__field">
-              <span class="field__label">Кто управляет плеером</span>
-              <div class="segmented" id="controlSeg">
-                <button class="segmented__btn is-on" data-ctl="host" type="button">Только я</button>
-                <button class="segmented__btn" data-ctl="all" type="button">Все</button>
-              </div>
-            </div>
-
-            <div class="settings__row">
-              <span>Медленный режим чата</span>
-              <label class="switch"><input type="checkbox"><span class="sr-only">Медленный режим чата</span></label>
-            </div>
-            <div class="settings__row">
-              <span>Скрывать спойлеры</span>
-              <label class="switch"><input type="checkbox" checked><span class="sr-only">Скрывать спойлеры</span></label>
-            </div>
-
-            <div class="settings__field">
-              <span class="field__label">Ссылка-приглашение</span>
-              <div class="invite">
-                <input id="inviteLink" readonly value="movietg.ru/r/nd-4821" aria-label="Ссылка-приглашение">
-                <button class="iconbtn" id="copyLink" type="button" aria-label="Скопировать ссылку" style="width:36px;height:36px;flex:0 0 auto">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-6A3.5 3.5 0 0 0 3 6.5v6A2.5 2.5 0 0 0 5.5 15"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <button class="btn btn--danger btn--block btn--sm" id="closeRoom" type="button">Закрыть комнату для всех</button>
-          </div>
         </div>
       </div>
     </section>

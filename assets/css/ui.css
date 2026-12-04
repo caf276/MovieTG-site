@@ -1085,7 +1085,7 @@
   z-index: calc(var(--z-header) - 1);
 }
 
-.page:has(.searchpanel.is-open) ~ .tabbar {
+.page:has(.searchpanel.is-open, .filter-scrim.is-open) ~ .tabbar {
   z-index: calc(var(--z-body) - 1);
 }
 

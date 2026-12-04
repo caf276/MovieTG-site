@@ -231,19 +231,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Мобильная шторка фильтров
   const sheet = $("#filters");
+  const mobile = matchMedia("(max-width: 1080px)");
   const scrim = document.createElement("div");
-  scrim.className = "scrim";
-  document.body.appendChild(scrim);
+  scrim.className = "scrim filter-scrim";
+  sheet.before(scrim);
   const openSheet = () => {
+    if (!mobile.matches) return;
     sheet.classList.add("is-open");
     scrim.classList.add("is-open");
     document.body.style.overflow = "hidden";
   };
   const closeSheet = () => {
+    if (!sheet.classList.contains("is-open")) return;
     sheet.classList.remove("is-open");
     scrim.classList.remove("is-open");
     document.body.style.overflow = "";
   };
+  mobile.addEventListener("change", (e) => {
+    if (!e.matches) closeSheet();
+  });
   $("#filtersOpen")?.addEventListener("click", openSheet);
   $("#filtersApply")?.addEventListener("click", closeSheet);
   scrim.addEventListener("click", closeSheet);
