@@ -1,0 +1,139 @@
+<div class="wrap">
+  <section class="profile-hero" id="profileHero" aria-labelledby="profileName">
+    <div class="profile-hero__bg" aria-hidden="true">
+      <img src="assets/posters/blade-runner-2049.jpg" alt="">
+    </div>
+
+    <div class="profile-hero__inner">
+      <div class="profile-ava">
+        <div class="profile-ava__ring">
+          <span class="avatar avatar--xl"><img src="assets/avatars/nika.jpg" alt="Аватар nika.frames" width="132" height="132"></span>
+        </div>
+        <span class="profile-ava__level" title="Уровень 34">34</span>
+      </div>
+
+      <div class="profile-info">
+        <div class="profile-name">
+          <h1 id="profileName" data-nick>nika.frames</h1>
+          <span class="profile-verified" title="Верифицированный аккаунт">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span class="sr-only">Верифицированный аккаунт</span>
+          </span>
+        </div>
+
+        <div class="profile-tags">
+          <span class="tag tag--gold">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 8.5 8 12l4-6 4 6 4.5-3.5-1.6 9.5H5.1L3.5 8.5Z"/></svg>
+            <span data-rank>Режиссёр II</span>
+          </span>
+          <span class="tag" data-title>Полуночный зритель</span>
+          <span class="tag">Москва</span>
+          <span class="tag">с марта 2024</span>
+        </div>
+
+        <div class="profile-level">
+          <span class="profile-level__txt">LV 34</span>
+          <span class="profile-level__bar"><i></i></span>
+          <span class="profile-level__txt">6 840 / 10 700 XP</span>
+        </div>
+
+        <div class="profile-stats">
+          <div class="profile-stat"><b>128</b><span>друзей</span></div>
+          <div class="profile-stat"><b>1 240</b><span>подписчиков</span></div>
+          <div class="profile-stat"><b>412</b><span>часов</span></div>
+          <div class="profile-stat"><b>37</b><span>комнат</span></div>
+        </div>
+
+        <div class="profile-actions">
+          <button class="btn btn--primary btn--sm" id="editBtn" type="button" data-login-only>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 8.8 19.2 4 20l.8-4.8L15.5 4.5Z"/></svg>
+            Редактировать профиль
+          </button>
+          <button class="btn btn--ghost btn--sm" type="button" data-auth="login" data-guest-only>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c0-3.6 3.3-6 7.5-6s7.5 2.4 7.5 6"/></svg>
+            Войти в аккаунт
+          </button>
+          <button class="btn btn--ghost btn--sm" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17.5" cy="6" r="2.8"/><circle cx="6.5" cy="12" r="2.8"/><circle cx="17.5" cy="18" r="2.8"/><path d="M9 10.8l6-3.2M9 13.2l6 3.2"/></svg>
+            Поделиться
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== Режим редактирования ===== -->
+      <div class="profile-edit" id="profileEdit">
+        <div class="profile-edit__ava">
+          <span class="avatar avatar--xl"><img src="assets/avatars/nika.jpg" alt="" width="132" height="132"></span>
+          <button class="upload" type="button" aria-label="Загрузить новую аватарку">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></svg>
+          </button>
+          <div>
+            <div style="font-size:var(--t-sm);font-weight:600;margin-bottom:4px">Аватарка</div>
+            <div class="mono" style="text-transform:none;letter-spacing:.02em">PNG или JPG, до 4 МБ, минимум 400×400</div>
+          </div>
+        </div>
+
+        <div class="profile-edit__grid">
+          <div class="field">
+            <label class="field__label" for="editNick">Ник</label>
+            <input class="input" id="editNick" value="nika.frames" maxlength="24">
+          </div>
+          <div class="field">
+            <label class="field__label" for="editName">Имя</label>
+            <input class="input" id="editName" value="Ника Соколова">
+          </div>
+          <div class="field">
+            <label class="field__label" for="editCity">Город</label>
+            <input class="input" id="editCity" value="Москва">
+          </div>
+          <div class="field">
+            <label class="field__label" for="editTitle">Титул</label>
+            <select class="select" id="editTitle">
+              <option selected>Полуночный зритель</option>
+              <option>Хранитель подборок</option>
+              <option>Первый ряд</option>
+              <option>Без титула</option>
+            </select>
+          </div>
+          <div class="field field--full">
+            <label class="field__label" for="editBio">О себе</label>
+            <textarea class="textarea" id="editBio" rows="3">Смотрю всё, что снято после полуночи. Люблю длинные планы, плохие решения героев и титры до конца.</textarea>
+          </div>
+        </div>
+
+        <div class="profile-edit__foot">
+          <button class="btn btn--primary btn--sm" id="saveProfile" type="button">Сохранить</button>
+          <button class="btn btn--quiet btn--sm" id="cancelEdit" type="button">Отмена</button>
+          <div class="spacer"></div>
+          <button class="btn btn--danger btn--sm" type="button" data-logout>Выйти из аккаунта</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Достижения ===== -->
+  <section class="section section--tight" aria-labelledby="achTitle">
+    <div class="sechead">
+      <h2 class="sechead__title" id="achTitle">Достижения</h2>
+      <span class="mono">6 из 12 открыто</span>
+    </div>
+    <div class="ach-grid" id="achGrid"></div>
+  </section>
+
+  <!-- ===== Библиотека ===== -->
+  <section class="profile-tabs-wrap" aria-labelledby="libTitle">
+    <h2 class="sr-only" id="libTitle">Библиотека фильмов</h2>
+    <div class="tabs" id="libTabs" role="tablist" aria-label="Библиотека фильмов"></div>
+    <div class="profile-panel">
+      <div class="grid-films" id="libGrid"></div>
+      <div class="empty is-hidden" id="libEmpty">
+        <span class="empty__icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/></svg>
+        </span>
+        <h3>Здесь пока пусто</h3>
+        <p>Добавьте фильмы из каталога — они появятся в этой вкладке.</p>
+        <a class="btn btn--primary" href="catalog.html">Перейти в каталог</a>
+      </div>
+    </div>
+  </section>
+</div>

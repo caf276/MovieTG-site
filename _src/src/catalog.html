@@ -1,0 +1,77 @@
+<div class="wrap">
+  <div class="catalog-head">
+    <div>
+      <span class="eyebrow">каталог</span>
+      <h1>Все фильмы</h1>
+    </div>
+    <div class="catalog-head__meta">
+      <button class="btn btn--solid btn--sm filters-mobile-btn" id="filtersOpen" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6h17M6.5 12h11M10 18h4"/></svg>
+        Фильтры <span class="tabs__count" id="filtersBadge">0</span>
+      </button>
+      <span class="results__count">Найдено <b id="foundCount">0</b> из <span id="totalCount">0</span></span>
+      <label class="sr-only" for="sortSelect">Сортировка</label>
+      <select class="select" id="sortSelect" style="width:216px">
+        <option value="pop">По популярности</option>
+        <option value="rating">По рейтингу</option>
+        <option value="year">По дате выхода</option>
+        <option value="title">По названию</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="catalog">
+    <aside class="filters" id="filters" aria-label="Фильтры каталога">
+      <div class="filters__group">
+        <div class="filters__label">Жанры <b id="genresCount"></b></div>
+        <div class="chips" id="genreChips"></div>
+      </div>
+
+      <div class="filters__group">
+        <div class="filters__label">Рейтинг <b id="ratingLabel">от 0.0</b></div>
+        <input class="range" id="ratingRange" type="range" min="0" max="9" step="0.5" value="0" aria-label="Минимальный рейтинг">
+      </div>
+
+      <div class="filters__group">
+        <div class="filters__label">Год выхода</div>
+        <div class="filters__pair">
+          <label class="sr-only" for="yearFrom">Год от</label>
+          <select class="select" id="yearFrom"></select>
+          <label class="sr-only" for="yearTo">Год до</label>
+          <select class="select" id="yearTo"></select>
+        </div>
+      </div>
+
+      <div class="filters__group">
+        <div class="filters__label">Страна</div>
+        <div class="chips" id="countryChips"></div>
+        <button class="filters__more" id="countriesMore" type="button">Показать все страны</button>
+      </div>
+
+      <div class="filters__foot">
+        <button class="btn btn--ghost btn--block" id="resetFilters" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4.5 9.5A8 8 0 1 1 4 14"/><path d="M4 4v5.5h5.5"/></svg>
+          Сбросить фильтры
+        </button>
+        <button class="btn btn--primary btn--block filters-mobile-btn" id="filtersApply" type="button">Показать <span id="applyCount">0</span></button>
+      </div>
+    </aside>
+
+    <div class="results">
+      <div class="results__bar">
+        <div class="activefilters" id="activeFilters"></div>
+        <div class="spacer"></div>
+        <span class="mono" id="resultsNote"></span>
+      </div>
+      <div class="grid-films" id="catalogGrid"></div>
+      <div class="empty is-hidden" id="catalogEmpty">
+        <span class="empty__icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 6.5A8 8 0 1 1 4 12"/><path d="M4 3.5v4h4"/><path d="M12 8.5V12l3 1.8"/></svg>
+        </span>
+        <h3>Под такие фильтры ничего нет</h3>
+        <p>Снимите пару условий — например, минимальный рейтинг или страну.</p>
+        <button class="btn btn--primary" id="emptyReset" type="button">Сбросить фильтры</button>
+      </div>
+    </div>
+  </div>
+</div>
