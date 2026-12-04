@@ -33,6 +33,11 @@ function renderChat() {
     </div>`;
   }).join("");
   host.scrollTop = host.scrollHeight;
+  const initialScroll = host.scrollTop;
+  // The local fonts can change line wrapping after the initial render.
+  document.fonts.ready.then(() => {
+    if (host.scrollTop >= initialScroll) host.scrollTop = host.scrollHeight;
+  });
 }
 
 function initChat() {
@@ -73,11 +78,7 @@ function initRoster() {
   const roster = $("#membersPanel");
   if (!roster) return;
 
-  const closeOutside = (event) => {
-    if (roster.open && !roster.contains(event.target)) roster.open = false;
-  };
-  document.addEventListener("pointerdown", closeOutside);
-  document.addEventListener("focusin", closeOutside);
+  roster.open = !matchMedia("(max-width: 1000px)").matches;
   roster.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !roster.open) return;
     roster.open = false;
@@ -273,9 +274,9 @@ function initFilmParam() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initFilmParam();
-  renderChat();
-  renderMembers();
   initRoster();
+  renderMembers();
+  renderChat();
   initChat();
   initPlayer();
   initSettings();

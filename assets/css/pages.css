@@ -740,27 +740,16 @@ body[data-page="room"] {
 }
 
 .roompage {
-  --room-chat-width: clamp(332px, 25vw, 400px);
+  --room-chat-width: clamp(320px, 24vw, 396px);
   --room-inset: var(--sp-4);
   padding-block: var(--room-inset) var(--sp-8);
 }
 
-.roomstage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  min-height: calc(100dvh - var(--header-h) - 1px - 2 * var(--room-inset));
-}
-
 .roomhead {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  flex-wrap: wrap;
-  margin-bottom: var(--sp-4);
+  margin-bottom: var(--sp-3);
 }
 
-.roomhead__back
+.roomhead__back {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -774,6 +763,7 @@ body[data-page="room"] {
 }
 
 .roomhead__title {
+  margin-top: var(--sp-2);
   font-size: clamp(1.25rem, 2vw, 1.7rem);
   line-height: 1.1;
 }
@@ -807,12 +797,26 @@ body[data-page="room"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--room-chat-width);
   gap: var(--sp-4);
-  align-items: stretch;
+  min-height: calc(100dvh - var(--header-h) - 1px - 2 * var(--room-inset));
 }
 
-.roomlayout > .player {
-  align-self: start;
+.roomscreen,
+.roomside {
   min-width: 0;
+}
+
+.roomside {
+  display: grid;
+  grid-template-rows: auto minmax(390px, 1fr) auto;
+  gap: var(--sp-2);
+}
+
+.roomactions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
 }
 
 .roomdetails {
@@ -1046,7 +1050,7 @@ body[data-page="room"] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
-  min-height: 400px;
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--ink-2);
@@ -1223,10 +1227,8 @@ body[data-page="room"] {
   transform: none;
 }
 
-/* Список раскрывается поверх чата, не меняя высоту истории или поля ввода. */
+/* Список открыт на широком экране, длинный состав прокручивается в своей зоне. */
 .roomroster {
-  position: relative;
-  z-index: 4;
   border-bottom: 1px solid var(--line);
 }
 .roompeople {
@@ -1252,16 +1254,32 @@ body[data-page="room"] {
 .roompeople__chevron { flex: 0 0 auto; color: var(--text-dim); }
 .roomroster[open] .roompeople__chevron { transform: rotate(180deg); }
 
+.roomroster {
+  --room-member-height: 44px;
+  --room-visible-members: 3;
+}
+
 .roomroster .panel__body {
-  position: absolute;
-  inset: 100% -1px auto;
-  max-height: min(17rem, 40dvh);
+  max-height: calc(var(--room-member-height) * var(--room-visible-members));
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--line-2);
-  border-radius: 0 0 var(--r-md) var(--r-md);
-  background: var(--ink-2);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+  padding: 0 var(--sp-2);
+}
+
+.roomroster .member {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  min-height: var(--room-member-height);
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+}
+
+@media (max-height: 760px) {
+  .roomroster { --room-visible-members: 2; }
+}
+
+.roomroster .member__ava .avatar {
+  width: 24px;
+  height: 24px;
 }
 
 .panel {
@@ -1832,15 +1850,36 @@ body[data-page="room"] {
    Адаптив страниц
    ============================================================ */
 
-@media (max-width: 1000px) {
-  .roomstage {
-    min-height: auto;
+@media (width > 1000px) {
+  .roomhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-3);
+    min-height: 40px;
   }
+  .roomhead__back {
+    justify-content: center;
+    width: 32px;
+    height: 40px;
+    margin-left: -6px;
+  }
+  .roomhead__back-label {
+    display: none;
+  }
+  .roomhead__title,
+  .roomhead__sub {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 1000px) {
   .roomlayout {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
-  .roomconversation {
-    height: clamp(400px, 60svh, 540px);
+  .roomside {
+    grid-template-rows: auto clamp(400px, 58svh, 540px) auto;
   }
   .roomdetails {
     width: 100%;
@@ -1849,12 +1888,17 @@ body[data-page="room"] {
 
 @media (max-width: 1080px) {
   .catalog {
+    --z-filter-sheet: 90;
     grid-template-columns: 1fr;
+  }
+  /* The drawer and its backdrop share the page's stacking context. */
+  .filter-scrim {
+    z-index: calc(var(--z-filter-sheet) - 1);
   }
   .filters {
     position: fixed;
     inset: auto 0 0 0;
-    z-index: 90;
+    z-index: var(--z-filter-sheet);
     top: auto;
     max-height: 86vh;
     border-radius: var(--r-xl) var(--r-xl) 0 0;
