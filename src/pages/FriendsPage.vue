@@ -4,7 +4,7 @@ import { icon, params, session, toast } from '../shared.js';
 import ChoiceMenu from '../components/ChoiceMenu.vue';
 import {
   accountIds, changeFriendship, connections, dismissInvitation, friendship, hasInvitation,
-  invitationsFor, isAccount, isFollowing, roomTarget, sendInvitation, socialAccount,
+  invitationsFor, isAccount, isFollowing, matchesSocialUser, normalizeSocialQuery, roomTarget, sendInvitation, socialAccount,
   socialUser, switchSocialAccount, toggleFollowing,
 } from '../social.js';
 
@@ -50,12 +50,10 @@ const counts = computed(() => ({
   following: lists.value.following.length, requests: lists.value.incoming.length,
   invites: invitations.value.length,
 }));
-const normalize = value => value.trim().toLowerCase().replace(/^@/, '').replaceAll('ё', 'е');
+
 const searchable = computed(() => people.value.filter(person => session.guest || person.id !== actor.value));
 function matching(ids) {
-  const term = normalize(query.value);
-  return searchable.value.filter(person => ids.includes(person.id) &&
-    [person.name, person.nick].some(text => normalize(text).includes(term)));
+  return searchable.value.filter(person => ids.includes(person.id) && matchesSocialUser(person, query.value));
 }
 const groups = computed(() => current.value === 'requests' ? [
   { key: 'incoming', title: 'Входящие', people: matching(lists.value.incoming) },
@@ -187,8 +185,8 @@ function dismiss(invite) {
               </li>
             </ul>
             <div v-else class="social-empty">
-              <p>{{ normalize(query) ? 'Никого не нашли. Попробуйте другое имя или ник.' : emptyCopy[group.key] }}</p>
-              <button v-if="!normalize(query) && ['friends', 'following'].includes(group.key)" class="btn btn--ghost btn--sm" type="button" @click="selectSection('search')">Найти людей</button>
+              <p>{{ normalizeSocialQuery(query) ? 'Никого не нашли. Попробуйте другое имя или ник.' : emptyCopy[group.key] }}</p>
+              <button v-if="!normalizeSocialQuery(query) && ['friends', 'following'].includes(group.key)" class="btn btn--ghost btn--sm" type="button" @click="selectSection('search')">Найти людей</button>
             </div>
           </div>
         </section>

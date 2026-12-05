@@ -75,9 +75,29 @@ test('подписка из публичного профиля одностор
 
 test('приглашение из комнаты можно открыть от лица друга', async ({ page }) => {
   await page.goto('/room.html?film=arrival&room=0123456789abcdef');
-  await page.getByRole('link', { name: 'Пригласить друзей' }).click();
-  await page.getByRole('button', { name: 'Пригласить в комнату', exact: true }).first().click();
-  await expect(page.getByRole('status').filter({ hasText: 'Приглашение отправлено' })).toBeVisible();
+  const roomUrl = page.url();
+  const chat = page.locator('#chatInput');
+  await chat.fill('Сообщение ещё не отправлено');
+  const trigger = page.getByRole('button', { name: 'Пригласить друзей', exact: true });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Пригласить друзей' });
+  const search = dialog.getByRole('searchbox', { name: 'Найти друга' });
+  await expect(search).toBeFocused();
+  await search.fill('неизвестный');
+  await expect(dialog.getByText('Никого не нашли. Попробуйте другое имя или ник.')).toBeVisible();
+  await search.fill('@MAKS_KADR');
+  await dialog.getByRole('button', { name: 'Пригласить: Максим Орлов' }).click();
+  await expect(dialog.getByRole('status')).toHaveText('Приглашение отправлено: @maks_kadr');
+  await expect(dialog.getByRole('button', { name: 'Приглашение отправлено: Максим Орлов' })).toBeDisabled();
+  await expect(page).toHaveURL(roomUrl);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(chat).toHaveValue('Сообщение ещё не отправлено');
+  await trigger.click();
+  await expect(dialog.getByRole('button', { name: 'Приглашение отправлено: Максим Орлов' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Закрыть приглашения' }).click();
+  await page.goto('/friends.html');
   await switchAccount(page, 'maks');
   await page.getByRole('button', { name: 'События: 1' }).click();
   const invitations = page.locator('#socialWidget').getByRole('link', { name: /Приглашения в комнаты/ });
@@ -86,6 +106,22 @@ test('приглашение из комнаты можно открыть от 
   await page.getByRole('link', { name: 'Открыть комнату' }).click();
   await expect(page).toHaveURL(/room\.html\?film=arrival&room=0123456789abcdef$/);
   await expect(page.getByRole('heading', { name: 'Прибытие', exact: true }).first()).toBeVisible();
+});
+
+test('на телефоне окно приглашения закрывается по фону и не показывает посторонних', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/room.html');
+  const trigger = page.getByRole('button', { name: 'Пригласить друзей', exact: true });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Пригласить друзей' });
+  const bounds = await dialog.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(360);
+  await dialog.getByRole('searchbox').fill('Артём');
+  await expect(dialog.getByRole('listitem')).toHaveCount(0);
+  await page.mouse.click(2, 2);
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
 test('на телефоне раздел доступен из профиля, а гость может только искать людей', async ({ page }) => {

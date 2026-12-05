@@ -10,6 +10,12 @@ export function socialUser(id) {
   return id === 'nika' ? { ...USERS.nika, ...profile, id } : { ...USERS[id], id };
 }
 
+export const normalizeSocialQuery = value => value.trim().toLowerCase().replace(/^@/, '').replaceAll('ё', 'е');
+export function matchesSocialUser(person, query) {
+  const term = normalizeSocialQuery(query);
+  return !term || [person.name, person.nick].some(text => normalizeSocialQuery(text).includes(term));
+}
+
 const seed = () => ({
   friends: [['nika', 'maks'], ['nika', 'polina']],
   requests: [['anya', 'nika'], ['nika', 'theo']],
