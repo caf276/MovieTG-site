@@ -3,6 +3,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { CHAT, POSTER, ROOM_MEMBERS, USERS } from '../data.js'
 import { filmById, icon, paletteOf, toast } from '../shared.js'
 import RoomFilmPicker from '../components/RoomFilmPicker.vue'
+import RoomInvitePicker from '../components/RoomInvitePicker.vue'
+import { roomTarget } from '../social.js'
 
 const roomsHref = 'index.html#rooms'
 const roomParams = new URLSearchParams(window.location.search)
@@ -94,6 +96,7 @@ async function sendMessage() {
 }
 
 const filmPicker = ref(null)
+const invitePicker = ref(null)
 
 async function changeFilm(next) {
   if (next.id === film.value.id) return
@@ -114,6 +117,10 @@ const settingsPanel = ref(null)
 const settingsToggle = ref(null)
 const settingsName = ref(initialTitle)
 const roomTitle = computed(() => settingsName.value.trim() || initialTitle)
+const friendInviteTarget = computed(() => ({
+  ...roomTarget(createdRoom || linkedFilm || film.value.id !== 'dune-2' ? film.value.id : null, createdRoom ? roomId : null),
+  title: roomTitle.value,
+}))
 const roomPassword = ref('kino2026')
 const privacy = ref('open')
 const control = ref('host')
@@ -270,6 +277,7 @@ onUnmounted(() => {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="17.5" cy="6" r="2.8"/><circle cx="6.5" cy="12" r="2.8"/><circle cx="17.5" cy="18" r="2.8"/><path d="M9 10.8l6-3.2M9 13.2l6 3.2"/></svg>
             Пригласить
           </button>
+          <button class="btn btn--ghost btn--sm" data-login-only type="button" aria-haspopup="dialog" @click="invitePicker.open()">Пригласить друзей</button>
           <button class="btn btn--quiet btn--sm" id="leaveBtn" type="button" @click="leaveRoom">Выйти из комнаты</button>
         </div>
 
@@ -395,5 +403,6 @@ onUnmounted(() => {
     </div>
 
     <RoomFilmPicker ref="filmPicker" :current-id="film.id" @select="changeFilm" />
+    <RoomInvitePicker ref="invitePicker" :target="friendInviteTarget" />
   </div>
 </template>

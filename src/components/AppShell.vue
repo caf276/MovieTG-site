@@ -1,9 +1,10 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { FILMS, SORT_OPTIONS } from '../data.js'
 import { icon, matchesFilm, notices, profile, session, toast } from '../shared.js'
 import ChoiceMenu from './ChoiceMenu.vue'
 import FilmCard from './FilmCard.vue'
+import SocialWidget from './SocialWidget.vue'
 
 const props = defineProps({ page: { type: String, required: true } })
 const main = ref(null)
@@ -102,7 +103,7 @@ function closeAuth() {
   authOpen.value = false
   const target = returnFocus
   returnFocus = null
-  if (target?.isConnected) target.focus()
+  nextTick(() => { if (target?.isConnected) target.focus() })
 }
 
 function submitAuth(mode) {
@@ -233,6 +234,7 @@ onUnmounted(() => {
           <a class="nav__link" :class="{ 'is-active': page === 'catalog' || page === 'film' }" data-page="catalog" href="catalog.html">Каталог</a>
           <a class="nav__link" data-page="rooms" href="index.html#rooms">Комнаты</a>
           <a class="nav__link" data-page="collections" href="index.html#collections">Подборки</a>
+          <a class="nav__link" :class="{ 'is-active': page === 'friends' }" :aria-current="page === 'friends' ? 'page' : null" data-page="friends" href="friends.html">Друзья</a>
         </nav>
         <div class="topbar__actions">
           <button class="iconbtn" id="searchToggle" ref="searchToggle" type="button" :aria-expanded="searchOpen" aria-controls="searchPanel" aria-label="Поиск фильмов" title="Поиск — Ctrl K" @click="toggleSearch">
@@ -351,11 +353,16 @@ onUnmounted(() => {
       <a class="tabbar__link" :class="{ 'is-active': page === 'room' }" data-page="room" href="room.html">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 6.2a3 3 0 0 1 0 5.8M17.5 15.2c2 .6 3.2 2.2 3.2 4.3"/></svg>
         Комната</a>
+      <a class="tabbar__link" :class="{ 'is-active': page === 'friends' }" :aria-current="page === 'friends' ? 'page' : null" data-page="friends" href="friends.html">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 6.2a3 3 0 0 1 0 5.8M17.5 15.2c2 .6 3.2 2.2 3.2 4.3"/></svg>
+        Друзья</a>
       <a class="tabbar__link" :class="{ 'is-active': page === 'profile' }" data-page="profile" href="profile.html">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c0-3.6 3.3-6 7.5-6s7.5 2.4 7.5 6"/></svg>
         Профиль</a>
     </div>
   </nav>
+
+  <SocialWidget :blocked="searchOpen || authOpen" @login="openAuth('login', $event)" />
 
   <div class="modal" id="authModal" :class="{ 'is-open': authOpen }" :aria-hidden="!authOpen" role="dialog" aria-modal="true" aria-labelledby="authTitle" @click.self="closeAuth">
     <div class="modal__backdrop" data-auth-close @click="closeAuth"></div>
