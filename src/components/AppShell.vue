@@ -8,6 +8,7 @@ const props = defineProps({ page: { type: String, required: true } })
 const main = ref(null)
 const stuck = ref(false)
 const searchToggle = ref(null)
+const searchBox = ref(null)
 const searchInput = ref(null)
 const searchOpen = ref(false)
 const searchReady = ref(false)
@@ -68,6 +69,12 @@ function closeSearch(restoreFocus = false) {
   clearTimeout(focusTimer)
   searchOpen.value = false
   if (restoreFocus) searchToggle.value?.focus()
+}
+
+function onOutsideSearchClick(event) {
+  if (!searchOpen.value || !(event.target instanceof Node)) return
+  if (searchBox.value?.contains(event.target) || searchToggle.value?.contains(event.target)) return
+  closeSearch(searchBox.value?.contains(document.activeElement))
 }
 
 function toggleSearch() {
@@ -165,6 +172,7 @@ onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   document.addEventListener('keydown', onKeydown)
+  document.addEventListener('click', onOutsideSearchClick, true)
   watch(() => props.page, (page) => { document.body.dataset.page = page }, { immediate: true })
   watch(() => session.guest, (guest) => document.body.classList.toggle('is-guest', guest), { immediate: true })
 
@@ -187,6 +195,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   document.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('click', onOutsideSearchClick, true)
   observer?.disconnect()
   clearTimeout(focusTimer)
   clearTimeout(submitTimer)
@@ -239,7 +248,7 @@ onUnmounted(() => {
       </div>
 
       <div class="searchpanel" id="searchPanel" :class="{ 'is-open': searchOpen }" :aria-hidden="!searchOpen" role="dialog" aria-label="Поиск фильмов">
-        <div class="searchpanel__box">
+        <div class="searchpanel__box" ref="searchBox">
           <div class="searchpanel__head">
             <div class="inputwrap">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg>
@@ -371,11 +380,11 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <div class="modal__form">
-        <button class="modal__close" data-auth-close type="button" aria-label="Закрыть" @click="closeAuth">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
+      <button class="modal__close" data-auth-close type="button" aria-label="Закрыть" @click="closeAuth">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
 
+      <div class="modal__form">
         <div class="authtabs" id="authTabs" :data-mode="authMode">
           <span class="authtabs__pill" aria-hidden="true"></span>
           <button class="authtabs__btn" :class="{ 'is-on': authMode === 'login' }" data-mode="login" type="button" @click="setAuthMode('login')">Вход</button>

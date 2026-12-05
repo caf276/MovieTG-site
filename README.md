@@ -36,7 +36,7 @@ npm run build
 npm test
 ```
 
-Браузерные проверки используют установленный Google Chrome и запускают превью сборки.
+Браузерные проверки запускают превью сборки и используют установленный Google Chrome. Для проверки меню сортировки в Firefox перед `npm test` выполните `npx playwright install firefox`. Только Chrome: `npm test -- --project=chrome`.
 
 ## Границы прототипа
 

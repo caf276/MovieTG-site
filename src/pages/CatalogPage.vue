@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { FILMS } from '../data.js';
 import { icon, params } from '../shared.js';
+import CatalogSort from '../components/CatalogSort.vue';
 import FilmCard from '../components/FilmCard.vue';
 
 const ALL_GENRES = (() => {
@@ -99,13 +100,7 @@ function clear(bit) {
         Фильтры <span class="tabs__count" id="filtersBadge">{{ bits.length }}</span>
       </button>
       <span class="results__count">Найдено <b id="foundCount">{{ films.length }}</b> из <span id="totalCount">{{ FILMS.length }}</span></span>
-      <label class="sr-only" for="sortSelect">Сортировка</label>
-      <select class="select" id="sortSelect" v-model="state.sort" style="width:216px">
-        <option value="pop">По популярности</option>
-        <option value="rating">По рейтингу</option>
-        <option value="year">По дате выхода</option>
-        <option value="title">По названию</option>
-      </select>
+      <CatalogSort v-model="state.sort" />
     </div>
   </div>
 
