@@ -1,9 +1,10 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { FILMS, SORT_OPTIONS } from '../data.js'
 import { icon, matchesFilm, notices, profile, session, toast } from '../shared.js'
 import ChoiceMenu from './ChoiceMenu.vue'
 import FilmCard from './FilmCard.vue'
+import SocialWidget from './SocialWidget.vue'
 
 const props = defineProps({ page: { type: String, required: true } })
 const main = ref(null)
@@ -102,7 +103,7 @@ function closeAuth() {
   authOpen.value = false
   const target = returnFocus
   returnFocus = null
-  if (target?.isConnected) target.focus()
+  nextTick(() => { if (target?.isConnected) target.focus() })
 }
 
 function submitAuth(mode) {
@@ -360,6 +361,8 @@ onUnmounted(() => {
         Профиль</a>
     </div>
   </nav>
+
+  <SocialWidget :blocked="searchOpen || authOpen" @login="openAuth('login', $event)" />
 
   <div class="modal" id="authModal" :class="{ 'is-open': authOpen }" :aria-hidden="!authOpen" role="dialog" aria-modal="true" aria-labelledby="authTitle" @click.self="closeAuth">
     <div class="modal__backdrop" data-auth-close @click="closeAuth"></div>

@@ -10,6 +10,7 @@ import FriendsPage from './pages/FriendsPage.vue';
 import '../assets/css/core.css';
 import '../assets/css/ui.css';
 import '../assets/css/pages.css';
+import '../assets/css/social-shell.css';
 
 const pages = { home: HomePage, catalog: CatalogPage, film: FilmPage, room: RoomPage, profile: ProfilePage, friends: FriendsPage, components: ComponentsPage };
 const page = document.body.dataset.page;

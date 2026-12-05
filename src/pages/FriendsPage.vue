@@ -9,9 +9,9 @@ import {
 } from '../social.js';
 
 const sections = [
-  { key: 'friends', label: 'Друзья' }, { key: 'followers', label: 'Подписчики' },
-  { key: 'following', label: 'Подписки' }, { key: 'requests', label: 'Заявки' },
-  { key: 'invites', label: 'Приглашения' }, { key: 'search', label: 'Поиск людей' },
+  { key: 'friends', label: 'Друзья', icon: 'users' }, { key: 'followers', label: 'Подписчики', icon: 'user' },
+  { key: 'following', label: 'Подписки', icon: 'star' }, { key: 'requests', label: 'Заявки', icon: 'plus' },
+  { key: 'invites', label: 'Приглашения', icon: 'film' }, { key: 'search', label: 'Поиск людей', icon: 'search' },
 ];
 const emptyCopy = {
   friends: 'Здесь появятся люди, с которыми вы добавите друг друга в друзья.',
@@ -106,7 +106,7 @@ function dismiss(invite) {
       <div v-if="!session.guest" class="social-account">
         <label for="socialAccount">Демо-аккаунт</label>
         <ChoiceMenu id="socialAccount" label="Демо-аккаунт" :model-value="actor" :options="accountOptions" @update:model-value="changeAccount" />
-        <small>Переключите, чтобы проверить, что видит другой человек.</small>
+        <small>Проверьте, что видит другой участник.</small>
       </div>
     </header>
 
@@ -139,57 +139,60 @@ function dismiss(invite) {
         <div><small>Приглашение на просмотр</small><strong>{{ target.title }}</strong></div>
         <a class="sechead__link" :href="target.href">Вернуться в комнату</a>
       </div>
-      <div v-if="!session.guest" class="social-nav" role="group" aria-label="Разделы друзей и подписчиков">
-        <button v-for="section in sections" :key="section.key" class="tabs__btn" :class="{ 'is-on': current === section.key }" :aria-pressed="current === section.key" type="button" @click="selectSection(section.key)">
-          {{ section.label }}<span v-if="counts[section.key] !== undefined" class="tabs__count">{{ counts[section.key] }}</span>
-        </button>
-      </div>
-
-      <section v-if="current === 'invites'" class="social-content" aria-label="Приглашения в комнаты">
-        <ul v-if="invitations.length" class="social-list" role="list">
-          <li v-for="item in invitations" :key="`${item.from}:${item.href}`" class="social-person">
-            <span class="social-ticket__icon" v-html="icon('film', 23)"></span>
-            <div class="social-person__info">
-              <strong>{{ item.title }}</strong>
-              <p>Приглашает <a :href="`friends.html?user=${item.from}`">@{{ socialUser(item.from).nick }}</a></p>
-            </div>
-            <div class="social-actions">
-              <a class="btn btn--primary btn--sm" :href="item.href">Открыть комнату</a>
-              <button class="btn btn--quiet btn--sm" type="button" @click="dismiss(item)">Скрыть приглашение</button>
-            </div>
-          </li>
-        </ul>
-        <p v-else class="social-empty">{{ emptyCopy.invites }}</p>
-      </section>
-
-      <section v-else class="social-content" :aria-label="sections.find(section => section.key === current)?.label">
-        <div class="inputwrap social-search">
-          <span v-html="icon('search', 17)"></span>
-          <input ref="searchInput" v-model="query" class="input input--icon" type="search" :aria-label="current === 'search' ? 'Поиск людей' : 'Поиск по списку'" placeholder="Имя или @ник" autocomplete="off">
+      <div class="social-layout" :class="{ 'social-layout--guest': session.guest }">
+        <div v-if="!session.guest" class="social-nav" role="group" aria-label="Разделы друзей и подписчиков">
+          <button v-for="section in sections" :key="section.key" class="tabs__btn" :class="{ 'is-on': current === section.key }" :aria-pressed="current === section.key" type="button" :title="section.label" @click="selectSection(section.key)">
+            <span class="social-nav__icon" aria-hidden="true" v-html="icon(section.icon, 18)"></span>
+            <span class="social-nav__label">{{ section.label }}</span><span v-if="counts[section.key] !== undefined" class="tabs__count">{{ counts[section.key] }}</span>
+          </button>
         </div>
-        <p class="sr-only" role="status">{{ groups.map(group => `${group.title ? `${group.title}: ` : 'Найдено: '}${group.people.length}`).join('. ') }}</p>
-        <div v-for="group in groups" :key="group.key" class="social-group">
-          <h2 v-if="group.title">{{ group.title }}</h2>
-          <ul v-if="group.people.length" class="social-list" role="list">
-            <li v-for="person in group.people" :key="person.id" class="social-person">
-              <span class="avatar"><img :src="`assets/avatars/${person.avatar}.jpg`" alt="" width="46" height="46"></span>
+
+        <section v-if="current === 'invites'" class="social-content" aria-label="Приглашения в комнаты">
+          <ul v-if="invitations.length" class="social-list" role="list">
+            <li v-for="item in invitations" :key="`${item.from}:${item.href}`" class="social-person">
+              <span class="social-ticket__icon" v-html="icon('film', 23)"></span>
               <div class="social-person__info">
-                <strong>{{ person.name }}</strong>
-                <p><a :href="`friends.html?user=${person.id}`">@{{ person.nick }}</a><span v-if="person.title"> · {{ person.title }}</span></p>
+                <strong>{{ item.title }}</strong>
+                <p>Приглашает <a :href="`friends.html?user=${item.from}`">@{{ socialUser(item.from).nick }}</a></p>
               </div>
-              <div v-if="!session.guest" class="social-actions">
-                <button v-if="friendship(actor, person.id) === 'friend'" class="btn btn--ghost btn--sm" type="button" :disabled="hasInvitation(actor, person.id, target.href)" @click="invite(person.id)">{{ hasInvitation(actor, person.id, target.href) ? 'Приглашение отправлено' : 'Пригласить в комнату' }}</button>
-                <button v-for="[action, label, style] in friendshipActions[friendship(actor, person.id)]" :key="action" class="btn btn--sm" :class="`btn--${style}`" type="button" @click="act(person.id, action)">{{ label }}</button>
-                <button v-if="current !== 'requests'" class="btn btn--ghost btn--sm" type="button" @click="follow(person.id)">{{ isFollowing(actor, person.id) ? 'Отписаться' : 'Подписаться' }}</button>
+              <div class="social-actions">
+                <a class="btn btn--primary btn--sm" :href="item.href">Открыть комнату</a>
+                <button class="btn btn--quiet btn--sm" type="button" @click="dismiss(item)">Скрыть приглашение</button>
               </div>
             </li>
           </ul>
-          <div v-else class="social-empty">
-            <p>{{ normalize(query) ? 'Никого не нашли. Попробуйте другое имя или ник.' : emptyCopy[group.key] }}</p>
-            <button v-if="!normalize(query) && ['friends', 'following'].includes(group.key)" class="btn btn--ghost btn--sm" type="button" @click="selectSection('search')">Найти людей</button>
+          <p v-else class="social-empty">{{ emptyCopy.invites }}</p>
+        </section>
+
+        <section v-else class="social-content" :aria-label="sections.find(section => section.key === current)?.label">
+          <div class="inputwrap social-search">
+            <span v-html="icon('search', 17)"></span>
+            <input ref="searchInput" v-model="query" class="input input--icon" type="search" :aria-label="current === 'search' ? 'Поиск людей' : 'Поиск по списку'" placeholder="Имя или @ник" autocomplete="off">
           </div>
-        </div>
-      </section>
+          <p class="sr-only" role="status">{{ groups.map(group => `${group.title ? `${group.title}: ` : 'Найдено: '}${group.people.length}`).join('. ') }}</p>
+          <div v-for="group in groups" :key="group.key" class="social-group">
+            <h2 v-if="group.title">{{ group.title }}</h2>
+            <ul v-if="group.people.length" class="social-list" role="list">
+              <li v-for="person in group.people" :key="person.id" class="social-person">
+                <span class="avatar"><img :src="`assets/avatars/${person.avatar}.jpg`" alt="" width="46" height="46"></span>
+                <div class="social-person__info">
+                  <strong>{{ person.name }}</strong>
+                  <p><a :href="`friends.html?user=${person.id}`">@{{ person.nick }}</a><span v-if="person.title"> · {{ person.title }}</span></p>
+                </div>
+                <div v-if="!session.guest" class="social-actions">
+                  <button v-if="friendship(actor, person.id) === 'friend'" class="btn btn--ghost btn--sm" type="button" :disabled="hasInvitation(actor, person.id, target.href)" @click="invite(person.id)">{{ hasInvitation(actor, person.id, target.href) ? 'Приглашение отправлено' : 'Пригласить в комнату' }}</button>
+                  <button v-for="[action, label, style] in friendshipActions[friendship(actor, person.id)]" :key="action" class="btn btn--sm" :class="`btn--${style}`" type="button" @click="act(person.id, action)">{{ label }}</button>
+                  <button v-if="current !== 'requests'" class="btn btn--ghost btn--sm" type="button" @click="follow(person.id)">{{ isFollowing(actor, person.id) ? 'Отписаться' : 'Подписаться' }}</button>
+                </div>
+              </li>
+            </ul>
+            <div v-else class="social-empty">
+              <p>{{ normalize(query) ? 'Никого не нашли. Попробуйте другое имя или ник.' : emptyCopy[group.key] }}</p>
+              <button v-if="!normalize(query) && ['friends', 'following'].includes(group.key)" class="btn btn--ghost btn--sm" type="button" @click="selectSection('search')">Найти людей</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </template>
   </div>
 </template>
@@ -204,11 +207,20 @@ function dismiss(invite) {
 .social-account { flex: 0 1 232px; display: grid; gap: 5px; }
 .social-account label { color: var(--text); font-size: var(--t-sm); font-weight: 600; }
 .social-account small, .social-ticket small { color: var(--text-dim); font-size: var(--t-xs); }
-.social-nav { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 5px; border-bottom: 1px solid var(--line-2); }
-.social-nav .tabs__btn { border-radius: var(--r-sm); color: var(--text-dim); }
+.social-layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: start; gap: 18px; }
+.social-layout--guest { grid-template-columns: minmax(0, 1fr); }
+.social-nav { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--ink-2); }
+.social-nav .tabs__btn { border-radius: var(--r-sm); color: var(--text-dim); padding-inline: 10px; }
+.social-nav .tabs__count { margin-inline-start: auto; }
+.social-nav__icon { display: grid; place-items: center; flex: 0 0 auto; }
 .social-nav .tabs__btn.is-on { background: var(--accent-ghost); color: var(--accent); }
 .social-nav .tabs__btn::after { display: none; }
-.social-content { padding-top: 20px; }
+.social-content {
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: #10141b;
+}
 .social-search { max-width: 390px; margin-bottom: 14px; }
 .social-search > span { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); display: grid; pointer-events: none; color: var(--text-dim); }
 .social-group + .social-group { margin-top: 28px; }
@@ -216,6 +228,7 @@ function dismiss(invite) {
 .social-list { list-style: none; margin: 0; padding: 0; }
 .social-person, .social-public { display: flex; align-items: center; gap: 14px; padding: 15px 2px; border-bottom: 1px solid var(--line); }
 .social-public { align-items: flex-start; padding: 22px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--ink-2); }
+.social-person:last-child { border-bottom: 0; }
 .social-person .avatar { width: 46px; height: 46px; flex: 0 0 auto; }
 .social-public .avatar { width: 64px; height: 64px; flex: 0 0 auto; }
 .social-person__info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -224,6 +237,11 @@ function dismiss(invite) {
 .social-person__info a:hover { text-decoration: underline; }
 .social-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .social-actions .btn { min-height: 36px; }
+@media (max-width: 960px) {
+  .social-person, .social-public { flex-wrap: wrap; }
+  .social-person__info { flex-basis: calc(100% - 78px); }
+  .social-actions { width: 100%; justify-content: flex-start; }
+}
 .social-empty, .social-guest { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 18px 0; }
 .social-empty p { margin: 0; }
 .social-guest { margin-bottom: 12px; border-bottom: 1px solid var(--line-2); }
@@ -231,13 +249,19 @@ function dismiss(invite) {
 .social-ticket > div { flex: 1; min-width: 140px; }
 .social-ticket strong, .social-ticket small { display: block; }
 .social-ticket__icon { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: var(--r-sm); color: var(--gold); background: var(--ink-3); }
-@media (max-width: 760px) {
-  .social-head { flex-direction: column; }
+@media (min-width: 768px) and (max-width: 1024px) {
+  .social-layout:not(.social-layout--guest) { grid-template-columns: 58px minmax(0, 1fr); }
+  .social-nav .tabs__btn { justify-content: center; padding-inline: 0; }
+  .social-nav__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .social-nav .tabs__count { font-size: .62rem; position: absolute; right: 2px; top: 2px; padding-inline: 3px; }
+}
+@media (max-width: 767px) {
+  .social-head { flex-direction: column; gap: var(--sp-4); margin-bottom: var(--sp-4); }
   .social-account { flex: auto; width: min(100%, 300px); }
-  .social-nav .tabs__btn { padding-inline: 10px; }
-  .social-person, .social-public { flex-wrap: wrap; }
-  .social-person__info { flex-basis: calc(100% - 78px); }
-  .social-actions { width: 100%; justify-content: flex-start; }
+  .social-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .social-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 5px; }
+  .social-nav .tabs__btn { gap: 5px; padding-inline: 6px; font-size: var(--t-xs); }
+  .social-nav .tabs__count { margin-inline-start: 0; }
   .social-actions .btn, .social-guest .btn { min-height: var(--tap); }
 }
 </style>

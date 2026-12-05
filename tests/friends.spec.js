@@ -79,7 +79,10 @@ test('приглашение из комнаты можно открыть от 
   await page.getByRole('button', { name: 'Пригласить в комнату', exact: true }).first().click();
   await expect(page.getByRole('status').filter({ hasText: 'Приглашение отправлено' })).toBeVisible();
   await switchAccount(page, 'maks');
-  await section(page, 'Приглашения').click();
+  await page.getByRole('button', { name: 'События: 1' }).click();
+  const invitations = page.locator('#socialWidget').getByRole('link', { name: /Приглашения в комнаты/ });
+  await expect(invitations).toHaveText(/1$/);
+  await invitations.click();
   await page.getByRole('link', { name: 'Открыть комнату' }).click();
   await expect(page).toHaveURL(/room\.html\?film=arrival&room=0123456789abcdef$/);
   await expect(page.getByRole('heading', { name: 'Прибытие', exact: true }).first()).toBeVisible();
