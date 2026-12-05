@@ -2,6 +2,7 @@
 import { computed, nextTick, reactive, ref } from 'vue';
 import { ACHIEVEMENTS, LIBRARY } from '../data.js';
 import { icon, filmById, profile, session, toast, watchlist } from '../shared.js';
+import ChoiceMenu from '../components/ChoiceMenu.vue';
 import FilmCard from '../components/FilmCard.vue';
 
 const TABS = [
@@ -21,6 +22,8 @@ const STATUS_FLAG = {
   dropped: { text: "Заброшено", cls: "" },
 };
 
+const titles = ['Полуночный зритель', 'Хранитель подборок', 'Первый ряд', 'Без титула']
+  .map(label => ({ value: label, label }));
 const active = ref('watching');
 const library = computed(() => ({ ...LIBRARY, will: [...new Set([...LIBRARY.will, ...Object.keys(watchlist).filter(id => watchlist[id])])].filter(id => watchlist[id] !== false && filmById(id)) }));
 const entries = computed(() => library.value[active.value].map(item => typeof item === 'string' ? { id: item } : item));
@@ -137,12 +140,7 @@ function saveEdit() {
           </div>
           <div class="field">
             <label class="field__label" for="editTitle">Титул</label>
-            <select class="select" id="editTitle" v-model="draft.title">
-              <option>Полуночный зритель</option>
-              <option>Хранитель подборок</option>
-              <option>Первый ряд</option>
-              <option>Без титула</option>
-            </select>
+            <ChoiceMenu id="editTitle" label="Титул" v-model="draft.title" :options="titles" />
           </div>
           <div class="field field--full">
             <label class="field__label" for="editBio">О себе</label>

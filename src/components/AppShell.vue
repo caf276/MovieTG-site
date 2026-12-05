@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { FILMS } from '../data.js'
+import { FILMS, SORT_OPTIONS } from '../data.js'
 import { icon, matchesFilm, notices, profile, session, toast } from '../shared.js'
+import ChoiceMenu from './ChoiceMenu.vue'
 import FilmCard from './FilmCard.vue'
 
 const props = defineProps({ page: { type: String, required: true } })
@@ -14,6 +15,7 @@ const searchOpen = ref(false)
 const searchReady = ref(false)
 const query = ref('')
 const sort = ref('pop')
+const searchSortOptions = SORT_OPTIONS.filter(option => option.value !== 'title')
 const genre = ref('все')
 const genres = ['все', ...new Set(FILMS.flatMap((film) => film.genres))].slice(0, 8)
 const results = computed(() => {
@@ -254,11 +256,7 @@ onUnmounted(() => {
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg>
               <input class="input input--icon" id="searchInput" ref="searchInput" v-model="query" type="search" placeholder="Название, оригинальное имя или жанр" autocomplete="off" aria-label="Поисковый запрос">
             </div>
-            <select class="select searchpanel__sort" id="searchSort" v-model="sort" aria-label="Сортировка результатов">
-              <option value="pop">По популярности</option>
-              <option value="rating">По рейтингу</option>
-              <option value="year">По дате выхода</option>
-            </select>
+            <ChoiceMenu id="searchSort" class="searchpanel__sort" label="Сортировка результатов" v-model="sort" :options="searchSortOptions" />
           </div>
           <div class="searchpanel__filters" id="searchGenres" role="group" aria-label="Жанры">
             <button v-for="item in genres" :key="item" class="chip" :class="{ 'is-on': item === genre }" :data-genre="item" :aria-pressed="item === genre" type="button" @click="genre = item">{{ item === 'все' ? 'Все' : item }}</button>

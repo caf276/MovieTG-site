@@ -5,7 +5,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/catalog.html');
     const sort = page.locator('#sortSelect');
-    const arrow = sort.locator('.catalog-sort__arrow');
+    const arrow = sort.locator('.choice-menu__arrow');
     const menu = page.getByRole('menu', { name: 'Сортировка' });
     const popular = menu.getByRole('menuitemradio', { name: 'По популярности' });
     const rating = menu.getByRole('menuitemradio', { name: 'По рейтингу' });

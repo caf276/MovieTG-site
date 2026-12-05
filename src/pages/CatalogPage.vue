@@ -1,8 +1,8 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
-import { FILMS } from '../data.js';
+import { FILMS, SORT_OPTIONS } from '../data.js';
 import { icon, params } from '../shared.js';
-import CatalogSort from '../components/CatalogSort.vue';
+import ChoiceMenu from '../components/ChoiceMenu.vue';
 import FilmCard from '../components/FilmCard.vue';
 
 const ALL_GENRES = (() => {
@@ -27,7 +27,11 @@ state.q = params.get('q') || '';
 for (const genre of (params.get('genre') || '').split(',').filter(Boolean)) state.genres.add(genre);
 if (params.get('country')) state.countries.add(params.get('country'));
 if (+params.get('year')) state.yearFrom = state.yearTo = +params.get('year');
-const years = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, index) => MAX_YEAR - index);
+const years = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, index) => ({
+  value: MAX_YEAR - index, label: String(MAX_YEAR - index),
+}));
+const yearsFrom = [{ value: 0, label: 'с любого' }, ...years];
+const yearsTo = [{ value: 0, label: 'по любой' }, ...years];
 const showCountries = ref(false);
 const countries = computed(() => showCountries.value ? ALL_COUNTRIES : ALL_COUNTRIES.slice(0, 6));
 const sheet = ref(false);
@@ -100,7 +104,7 @@ function clear(bit) {
         Фильтры <span class="tabs__count" id="filtersBadge">{{ bits.length }}</span>
       </button>
       <span class="results__count">Найдено <b id="foundCount">{{ films.length }}</b> из <span id="totalCount">{{ FILMS.length }}</span></span>
-      <CatalogSort v-model="state.sort" />
+      <ChoiceMenu id="sortSelect" class="catalog-head__sort" label="Сортировка" v-model="state.sort" :options="SORT_OPTIONS" />
     </div>
   </div>
 
@@ -122,10 +126,8 @@ function clear(bit) {
       <div class="filters__group">
         <div class="filters__label">Год выхода</div>
         <div class="filters__pair">
-          <label class="sr-only" for="yearFrom">Год от</label>
-          <select class="select" id="yearFrom" v-model.number="state.yearFrom" @change="fixYears('from')"><option :value="0">с любого</option><option v-for="year in years" :key="year" :value="year">{{ year }}</option></select>
-          <label class="sr-only" for="yearTo">Год до</label>
-          <select class="select" id="yearTo" v-model.number="state.yearTo" @change="fixYears('to')"><option :value="0">по любой</option><option v-for="year in years" :key="year" :value="year">{{ year }}</option></select>
+          <ChoiceMenu id="yearFrom" label="Год от" compact v-model="state.yearFrom" :options="yearsFrom" @update:model-value="fixYears('from')" />
+          <ChoiceMenu id="yearTo" label="Год до" compact v-model="state.yearTo" :options="yearsTo" @update:model-value="fixYears('to')" />
         </div>
       </div>
 

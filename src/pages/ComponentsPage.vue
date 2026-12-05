@@ -1,7 +1,8 @@
 <script setup>
 import { ref } from 'vue';
-import { ACHIEVEMENTS, ROOMS } from '../data.js';
+import { ACHIEVEMENTS, ROOMS, SORT_OPTIONS } from '../data.js';
 import { filmById, icon, toast } from '../shared.js';
+import ChoiceMenu from '../components/ChoiceMenu.vue';
 import FeaturedSession from '../components/FeaturedSession.vue';
 import FilmCard from '../components/FilmCard.vue';
 import RoomCard from '../components/RoomCard.vue';
@@ -17,6 +18,8 @@ const privateRoom = ROOMS.find(room => room.private);
 const featuredFilm = filmById(featuredRoom.film);
 const achievement = ACHIEVEMENTS[0];
 const rating = ref(6.5);
+const sort = ref('rating');
+const sortOptions = SORT_OPTIONS.filter(option => option.value === 'rating' || option.value === 'year');
 const revealPassword = ref(false);
 const genres = ['фантастика', 'драма', 'аниме'];
 const genre = ref(genres[0]);
@@ -122,10 +125,7 @@ const visibility = ref('Открытая');
       </div>
       <div class="field">
         <label class="field__label" for="k4">Сортировка</label>
-        <select class="select" id="k4">
-          <option>По рейтингу</option>
-          <option>По дате выхода</option>
-        </select>
+        <ChoiceMenu id="k4" label="Сортировка" v-model="sort" :options="sortOptions" />
       </div>
       <div class="field">
         <label class="field__label" for="k5">Комментарий</label>
