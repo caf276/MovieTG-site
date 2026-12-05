@@ -2,38 +2,39 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { CHAT, POSTER, ROOM_MEMBERS, USERS } from '../data.js'
 import { filmById, icon, paletteOf, toast } from '../shared.js'
+import RoomFilmPicker from '../components/RoomFilmPicker.vue'
 
 const roomsHref = 'index.html#rooms'
 const roomParams = new URLSearchParams(window.location.search)
 const filmParam = roomParams.get('film')
 const linkedFilm = filmParam ? filmById(filmParam) : undefined
-const film = linkedFilm || filmById('dune-2')
+const film = ref(linkedFilm || filmById('dune-2'))
 const roomId = roomParams.get('room')
 const createdRoom = Boolean(linkedFilm && /^[a-f0-9]{16}$/.test(roomId ?? ''))
-const inviteLink = createdRoom ? new URL(`room.html?${new URLSearchParams({ film: film.id, room: roomId })}`, location.href).href : 'https://movietg.ru/r/nd-4821'
-const initialTitle = linkedFilm ? film.title : 'Ночь Дюны'
-const art = POSTER(film.id)
-const filmGlow = linkedFilm ? `${paletteOf(film.id)[0]}88` : 'rgba(137,77,19,.5)'
-const totalSec = film.runtime * 60
+const inviteLink = createdRoom ? new URL(`room.html?${new URLSearchParams({ film: film.value.id, room: roomId })}`, location.href).href : 'https://movietg.ru/r/nd-4821'
+const initialTitle = linkedFilm ? film.value.title : 'Ночь Дюны'
+const art = computed(() => POSTER(film.value.id))
+const filmGlow = computed(() => `${paletteOf(film.value.id)[0]}88`)
+const totalSec = computed(() => film.value.runtime * 60)
 const pad = (n) => String(n).padStart(2, '0')
 const hhmmss = (sec) => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(Math.floor(sec % 60))}`
 const secondsFromTime = (time) => time.split(':').reduce((seconds, part) => seconds * 60 + Number(part), 0)
 const avatarFor = (user) => `assets/avatars/${USERS[user].avatar}.jpg`
-const duration = hhmmss(totalSec)
+const duration = computed(() => hhmmss(totalSec.value))
 
 const playing = ref(!createdRoom)
-const positionSec = ref(!createdRoom && film.id === 'dune-2' ? secondsFromTime('01:24:38') : 0)
-const positionPct = computed(() => `${positionSec.value / totalSec * 100}%`)
+const positionSec = ref(!createdRoom && film.value.id === 'dune-2' ? secondsFromTime('01:24:38') : 0)
+const positionPct = computed(() => `${positionSec.value / totalSec.value * 100}%`)
 const playLabel = computed(() => playing.value ? 'Пауза' : 'Смотреть')
 const currentTime = computed(() => hhmmss(positionSec.value))
 
 function seek(seconds) {
-  positionSec.value = Math.max(0, Math.min(totalSec, seconds))
+  positionSec.value = Math.max(0, Math.min(totalSec.value, seconds))
 }
 
 function seekByClick(event) {
   const { left, width } = event.currentTarget.getBoundingClientRect()
-  if (width > 0) seek((event.clientX - left) / width * totalSec)
+  if (width > 0) seek((event.clientX - left) / width * totalSec.value)
 }
 
 const members = ref(createdRoom ? [{ ...ROOM_MEMBERS[0], time: '00:00:00' }] : ROOM_MEMBERS.map((member) => ({ ...member })))
@@ -69,7 +70,7 @@ function tickPlayer() {
   for (const member of members.value) {
     if (!member.online) continue
     const seconds = secondsFromTime(member.time) + (member.lag ? 0.35 : 1)
-    member.time = hhmmss(Math.min(totalSec, seconds))
+    member.time = hhmmss(Math.min(totalSec.value, seconds))
   }
 }
 
@@ -88,6 +89,22 @@ async function sendMessage() {
   const now = new Date()
   messages.value.push({ user: 'nika', time: `${pad(now.getHours())}:${pad(now.getMinutes())}`, text: messageDraft.value })
   chatInput.value = ''
+  await nextTick()
+  scrollChatToBottom()
+}
+
+const filmPicker = ref(null)
+
+async function changeFilm(next) {
+  if (next.id === film.value.id) return
+  film.value = next
+  playing.value = false
+  seek(0)
+  ticks = 0
+  for (const member of members.value) {
+    if (member.online) member.time = '00:00:00'
+  }
+  messages.value.push({ type: 'sys', text: `Фильм сменился: ${next.title}` })
   await nextTick()
   scrollChatToBottom()
 }
@@ -139,7 +156,7 @@ function leaveRoom() {
 
 onMounted(() => {
   document.addEventListener('pointerdown', dismissRoster)
-  if (linkedFilm) document.title = `Комната «${film.title}» — MovieTG`
+  if (linkedFilm) document.title = `Комната «${initialTitle}» — MovieTG`
   scrollChatToBottom()
   const el = chatBody.value
   const initialScroll = el.scrollTop
@@ -237,10 +254,10 @@ onUnmounted(() => {
               <div class="roomfilm__body">
                 <span class="roomfilm__title" id="sideTitle">{{ film.title }}</span>
                 <span class="roomfilm__meta" id="roomFilmMeta">{{ film.year }} · {{ film.rating.toFixed(1) }} · {{ film.genres[0] }}</span>
-                <a class="roomfilm__link" href="catalog.html">
+                <button class="roomfilm__link" type="button" aria-haspopup="dialog" @click="filmPicker.open()">
                   Сменить фильм
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-                </a>
+                </button>
               </div>
             </div>
           </section>
@@ -377,5 +394,6 @@ onUnmounted(() => {
       </aside>
     </div>
 
+    <RoomFilmPicker ref="filmPicker" :current-id="film.id" @select="changeFilm" />
   </div>
 </template>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { FILMS } from '../data.js'
-import { icon, notices, profile, session, toast } from '../shared.js'
+import { icon, matchesFilm, notices, profile, session, toast } from '../shared.js'
 import FilmCard from './FilmCard.vue'
 
 const props = defineProps({ page: { type: String, required: true } })
@@ -15,12 +15,10 @@ const query = ref('')
 const sort = ref('pop')
 const genre = ref('все')
 const genres = ['все', ...new Set(FILMS.flatMap((film) => film.genres))].slice(0, 8)
-const normalize = (value) => value.toLowerCase().replace(/ё/g, 'е')
 const results = computed(() => {
-  const term = normalize(query.value.trim())
   const films = FILMS.filter((film) => (
     (genre.value === 'все' || film.genres.includes(genre.value)) &&
-    (!term || [film.title, film.orig, film.genres.join(' ')].some((value) => normalize(value).includes(term)))
+    matchesFilm(film, query.value)
   ))
   if (sort.value === 'rating') films.sort((a, b) => b.rating - a.rating)
   if (sort.value === 'year') films.sort((a, b) => b.year - a.year)

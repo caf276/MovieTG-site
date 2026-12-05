@@ -2,6 +2,11 @@ import { reactive, watch } from 'vue';
 import { FILMS, PALETTE } from './data.js';
 
 export const filmById = (id) => FILMS.find(film => film.id === id);
+const normalizeFilmQuery = value => value.trim().toLowerCase().replace(/ё/g, 'е');
+export const matchesFilm = (film, query) => {
+  const term = normalizeFilmQuery(query);
+  return !term || [film.title, film.orig, film.genres.join(' ')].some(value => normalizeFilmQuery(value).includes(term));
+};
 export const paletteOf = (id) => PALETTE[id] || ['#1F2833', '#0B0C10'];
 export const params = new URLSearchParams(location.search);
 
