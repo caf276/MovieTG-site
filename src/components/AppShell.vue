@@ -221,7 +221,7 @@ onUnmounted(() => {
         </a>
         <nav class="nav" aria-label="Основная навигация">
           <a class="nav__link" :class="{ 'is-active': page === 'home' }" data-page="home" href="index.html">Главная</a>
-          <a class="nav__link" :class="{ 'is-active': page === 'catalog' }" data-page="catalog" href="catalog.html">Каталог</a>
+          <a class="nav__link" :class="{ 'is-active': page === 'catalog' || page === 'film' }" data-page="catalog" href="catalog.html">Каталог</a>
           <a class="nav__link" data-page="rooms" href="index.html#rooms">Комнаты</a>
           <a class="nav__link" data-page="collections" href="index.html#collections">Подборки</a>
         </nav>
@@ -340,7 +340,7 @@ onUnmounted(() => {
       <a class="tabbar__link" :class="{ 'is-active': page === 'home' }" data-page="home" href="index.html">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/></svg>
         Главная</a>
-      <a class="tabbar__link" :class="{ 'is-active': page === 'catalog' }" data-page="catalog" href="catalog.html">
+      <a class="tabbar__link" :class="{ 'is-active': page === 'catalog' || page === 'film' }" data-page="catalog" href="catalog.html">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="4.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="4.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="14.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="14.5" width="7" height="5" rx="1.8"/></svg>
         Каталог</a>
       <a class="tabbar__link" :class="{ 'is-active': page === 'room' }" data-page="room" href="room.html">

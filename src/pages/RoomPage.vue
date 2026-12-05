@@ -4,11 +4,14 @@ import { CHAT, POSTER, ROOM_MEMBERS, USERS } from '../data.js'
 import { filmById, icon, paletteOf, toast } from '../shared.js'
 
 const roomsHref = 'index.html#rooms'
-const inviteLink = 'movietg.ru/r/nd-4821'
-const filmParam = new URLSearchParams(window.location.search).get('film')
+const roomParams = new URLSearchParams(window.location.search)
+const filmParam = roomParams.get('film')
 const linkedFilm = filmParam ? filmById(filmParam) : undefined
 const film = linkedFilm || filmById('dune-2')
-const roomTitle = linkedFilm ? film.title : 'Ночь Дюны'
+const roomId = roomParams.get('room')
+const createdRoom = Boolean(linkedFilm && /^[a-f0-9]{16}$/.test(roomId ?? ''))
+const inviteLink = createdRoom ? new URL(`room.html?${new URLSearchParams({ film: film.id, room: roomId })}`, location.href).href : 'https://movietg.ru/r/nd-4821'
+const initialTitle = linkedFilm ? film.title : 'Ночь Дюны'
 const art = POSTER(film.id)
 const filmGlow = linkedFilm ? `${paletteOf(film.id)[0]}88` : 'rgba(137,77,19,.5)'
 const totalSec = film.runtime * 60
@@ -18,8 +21,8 @@ const secondsFromTime = (time) => time.split(':').reduce((seconds, part) => seco
 const avatarFor = (user) => `assets/avatars/${USERS[user].avatar}.jpg`
 const duration = hhmmss(totalSec)
 
-const playing = ref(true)
-const positionSec = ref(film.id === 'dune-2' ? secondsFromTime('01:24:38') : 0)
+const playing = ref(!createdRoom)
+const positionSec = ref(!createdRoom && film.id === 'dune-2' ? secondsFromTime('01:24:38') : 0)
 const positionPct = computed(() => `${positionSec.value / totalSec * 100}%`)
 const playLabel = computed(() => playing.value ? 'Пауза' : 'Смотреть')
 const currentTime = computed(() => hhmmss(positionSec.value))
@@ -33,7 +36,7 @@ function seekByClick(event) {
   if (width > 0) seek((event.clientX - left) / width * totalSec)
 }
 
-const members = ref(ROOM_MEMBERS.map((member) => ({ ...member })))
+const members = ref(createdRoom ? [{ ...ROOM_MEMBERS[0], time: '00:00:00' }] : ROOM_MEMBERS.map((member) => ({ ...member })))
 const online = computed(() => members.value.filter((member) => member.online))
 const owner = computed(() => members.value.find((member) => member.host))
 const rosterOpen = ref(false)
@@ -73,7 +76,7 @@ function tickPlayer() {
 const chatBody = ref(null)
 const chatInput = ref('')
 const messageDraft = computed(() => chatInput.value.trim())
-const messages = ref(CHAT.filter((message) => message.type === 'sys' || USERS[message.user]))
+const messages = ref(createdRoom ? [{ type: 'sys', text: 'Комната создана. Пригласите друзей, чтобы смотреть вместе.' }] : CHAT.filter((message) => message.type === 'sys' || USERS[message.user]))
 
 function scrollChatToBottom() {
   const el = chatBody.value
@@ -92,7 +95,8 @@ async function sendMessage() {
 const settingsOpen = ref(false)
 const settingsPanel = ref(null)
 const settingsToggle = ref(null)
-const settingsName = ref('Ночь Дюны')
+const settingsName = ref(initialTitle)
+const roomTitle = computed(() => settingsName.value.trim() || initialTitle)
 const roomPassword = ref('kino2026')
 const privacy = ref('open')
 const control = ref('host')
@@ -114,7 +118,7 @@ function setPrivacy(value) {
 
 async function copyInvite() {
   try {
-    await navigator.clipboard.writeText(`https://${inviteLink}`)
+    await navigator.clipboard.writeText(inviteLink)
     toast('Ссылка скопирована')
   } catch {
     toast(`Ссылка: ${inviteLink}`)
@@ -158,9 +162,9 @@ onUnmounted(() => {
     <div class="roomlayout">
       <div class="roomscreen">
         <header class="roomhead">
-          <a class="roomhead__back" :href="roomsHref" aria-label="Все комнаты" title="Все комнаты">
+          <a class="roomhead__back" :href="createdRoom ? `film.html?film=${film.id}` : roomsHref" :aria-label="createdRoom ? 'О фильме' : 'Все комнаты'">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>
-            <span class="roomhead__back-label">Все комнаты</span>
+            <span class="roomhead__back-label">{{ createdRoom ? 'О фильме' : 'Все комнаты' }}</span>
           </a>
           <h1 class="roomhead__title" id="roomTitle">{{ roomTitle }}</h1>
           <div class="roomhead__sub">
@@ -180,7 +184,7 @@ onUnmounted(() => {
           <div class="player__top">
             <span class="syncbadge" id="syncBadge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>
-              синхронизировано с ведущим
+              {{ createdRoom ? 'Вы управляете просмотром' : 'синхронизировано с ведущим' }}
             </span>
           </div>
 

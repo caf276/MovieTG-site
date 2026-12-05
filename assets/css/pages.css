@@ -134,6 +134,7 @@
 }
 
 .hero__poster {
+  display: block;
   position: relative;
   aspect-ratio: 2 / 3;
   border-radius: 16px;

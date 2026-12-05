@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
 const fromRoot = path => fileURLToPath(new URL(path, import.meta.url));
-const pages = ['index', 'catalog', 'room', 'profile', 'components'];
+const pages = ['index', 'catalog', 'film', 'room', 'profile', 'components'];
 
 export default defineConfig({
   base: './',

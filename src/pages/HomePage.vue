@@ -74,9 +74,9 @@ const queued = computed(() => watchlist[film.value.id] ?? LIBRARY.will.includes(
       </div>
 
       <div class="hero__art">
-        <div class="hero__poster">
+        <a class="hero__poster" :href="`film.html?film=${film.id}`" :aria-label="`О фильме «${film.title}»`">
           <img id="heroPoster" :src="POSTER(film.id)" :alt="`Постер «${film.title}»`" width="300" height="450">
-        </div>
+        </a>
         <div class="hero__reflect" aria-hidden="true">
           <img id="heroReflect" :src="POSTER(film.id)" alt="">
         </div>
@@ -98,7 +98,7 @@ const queued = computed(() => watchlist[film.value.id] ?? LIBRARY.will.includes(
       <a class="sechead__link" href="profile.html">История просмотра <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </div>
     <div class="contrail" id="continueRail">
-        <a v-for="item in CONTINUE" :key="item.id" class="contcard" :href="`room.html?film=${item.id}`" :style="{ '--c1': paletteOf(item.id)[0] }">
+        <a v-for="item in CONTINUE" :key="item.id" class="contcard" :href="`film.html?film=${item.id}`" :style="{ '--c1': paletteOf(item.id)[0] }">
           <span class="contcard__art"><img :src="POSTER(item.id)" alt="" loading="lazy"><span class="contcard__play" v-html="icon('play', 17)"></span><span class="contcard__bar"><i :style="{ width: `${item.progress}%` }"></i></span></span>
           <span class="contcard__body"><span class="contcard__title">{{ filmById(item.id).title }}</span><span class="contcard__meta">Осталось {{ item.left }} · {{ item.progress }}%</span></span>
         </a>
