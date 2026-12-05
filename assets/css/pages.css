@@ -1724,6 +1724,8 @@ body[data-page="room"] {
   margin-top: 20px;
 }
 
+.profile-stat--link:hover span { color: var(--accent); }
+
 .profile-stat b {
   display: block;
   font-family: var(--f-display);

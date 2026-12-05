@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 834, 1440]) {
-  test(`six pages mount Vue without runtime errors at ${width}px`, async ({ page }) => {
+  test(`seven pages mount Vue without runtime errors at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    for (const path of ['index', 'catalog', 'film', 'room', 'profile', 'components']) {
+    for (const path of ['index', 'catalog', 'film', 'room', 'profile', 'friends', 'components']) {
       await page.goto(`/${path}.html${path === 'film' ? '?film=dune-2' : ''}`);
       await expect(page.locator('#app[data-v-app] .topbar')).toBeVisible();
       await expect(page.locator('select')).toHaveCount(0);

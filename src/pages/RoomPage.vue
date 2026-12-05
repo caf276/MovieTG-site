@@ -14,6 +14,12 @@ const createdRoom = Boolean(linkedFilm && /^[a-f0-9]{16}$/.test(roomId ?? ''))
 const inviteLink = createdRoom ? new URL(`room.html?${new URLSearchParams({ film: film.value.id, room: roomId })}`, location.href).href : 'https://movietg.ru/r/nd-4821'
 const initialTitle = linkedFilm ? film.value.title : 'Ночь Дюны'
 const art = computed(() => POSTER(film.value.id))
+const friendsInviteHref = computed(() => {
+  const query = new URLSearchParams({ invite: '1' })
+  if (createdRoom || film.value.id !== 'dune-2' || linkedFilm) query.set('film', film.value.id)
+  if (createdRoom) query.set('room', roomId)
+  return `friends.html?${query}`
+})
 const filmGlow = computed(() => `${paletteOf(film.value.id)[0]}88`)
 const totalSec = computed(() => film.value.runtime * 60)
 const pad = (n) => String(n).padStart(2, '0')
@@ -270,6 +276,7 @@ onUnmounted(() => {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="17.5" cy="6" r="2.8"/><circle cx="6.5" cy="12" r="2.8"/><circle cx="17.5" cy="18" r="2.8"/><path d="M9 10.8l6-3.2M9 13.2l6 3.2"/></svg>
             Пригласить
           </button>
+          <a class="btn btn--ghost btn--sm" data-login-only :href="friendsInviteHref">Пригласить друзей</a>
           <button class="btn btn--quiet btn--sm" id="leaveBtn" type="button" @click="leaveRoom">Выйти из комнаты</button>
         </div>
 
