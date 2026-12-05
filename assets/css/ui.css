@@ -634,12 +634,6 @@
   background: rgba(102, 252, 241, 0.08);
 }
 
-.tag--live {
-  color: #FFC3C8;
-  border-color: rgba(255, 77, 94, 0.4);
-  background: rgba(255, 77, 94, 0.12);
-}
-
 .dot {
   width: 6px;
   height: 6px;

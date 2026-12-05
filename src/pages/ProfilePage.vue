@@ -94,8 +94,9 @@ function saveEdit() {
         </div>
 
         <div class="profile-actions">
-          <button class="btn btn--primary btn--sm" id="editBtn" @click="startEdit" :disabled="editing" v-show="!session.guest" type="button" data-login-only>{{ editing ? 'Режим редактирования' : 'Редактировать профиль' }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 8.8 19.2 4 20l.8-4.8L15.5 4.5Z"/></svg>
-            Редактировать профиль
+          <button class="btn btn--primary btn--sm" id="editBtn" @click="startEdit" :disabled="editing" v-show="!session.guest" type="button" data-login-only>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 8.8 19.2 4 20l.8-4.8L15.5 4.5Z"/></svg>
+            {{ editing ? 'Режим редактирования' : 'Редактировать профиль' }}
           </button>
           <button class="btn btn--ghost btn--sm" type="button" data-auth="login" data-guest-only v-show="session.guest">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c0-3.6 3.3-6 7.5-6s7.5 2.4 7.5 6"/></svg>

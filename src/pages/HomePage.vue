@@ -3,7 +3,8 @@ import { computed, ref } from 'vue';
 import { FILMS, POSTER, USERS, CONTINUE, ROOMS, COLLECTIONS, LIBRARY } from '../data.js';
 import { filmById, icon, paletteOf, toast, watchlist } from '../shared.js';
 import FilmCard from '../components/FilmCard.vue';
-import SessionProgress from '../components/SessionProgress.vue';
+import FeaturedSession from '../components/FeaturedSession.vue';
+import RoomCard from '../components/RoomCard.vue';
 
 const HERO_SLIDES = [
   {
@@ -79,11 +80,7 @@ const queued = computed(() => watchlist[film.value.id] ?? LIBRARY.will.includes(
         <div class="hero__reflect" aria-hidden="true">
           <img id="heroReflect" :src="POSTER(film.id)" alt="">
         </div>
-        <a class="hero__float" id="heroSession" :hidden="!hasSession" href="room.html" aria-label="Войти в комнату «Ночь Дюны»">
-          <span class="hero__session-title">Ночь Дюны</span>
-          <span class="hero__session-host">Ведёт nika.frames</span>
-          <span class="hero__session-progress" id="heroSessionProgress"><SessionProgress :room="featureRoom" :runtime="filmById(featureRoom.film).runtime" /></span>
-        </a>
+        <FeaturedSession id="heroSession" class="hero__float" :hidden="!hasSession" :room="featureRoom" />
       </div>
     </div>
 
@@ -152,16 +149,7 @@ const queued = computed(() => watchlist[film.value.id] ?? LIBRARY.will.includes(
     </div>
     <p class="section__lede">Открытая комната видна всем — заходите и смотрите с любого момента, комната подстроит таймкод. Приватные комнаты доступны только по ссылке-приглашению.</p>
     <div class="rooms-grid" id="roomsGrid">
-        <article v-for="room in ROOMS" :key="room.id" class="roomcard" :style="{ '--c1': paletteOf(room.film)[0] }">
-          <a class="roomcard__art" href="room.html" :aria-label="`Войти в комнату ${room.title}`"><img :src="POSTER(room.film)" :alt="`Постер «${filmById(room.film).title}»`" loading="lazy"></a>
-          <div class="roomcard__body">
-            <h3 class="roomcard__title"><span v-if="room.private" class="icon-inline" v-html="icon('lock', 14)"></span>{{ room.title }}</h3>
-            <div class="roomcard__host"><span class="avatar avatar--xs"><img :src="`assets/avatars/${USERS[room.host].avatar}.jpg`" alt="" width="24" height="24"></span><b>{{ USERS[room.host].nick }}</b><span class="icon-inline" v-html="icon('crown', 11, 'crown')"></span></div>
-            <div class="roomcard__facts"><span><span class="icon-inline" v-html="icon('users', 11)"></span> {{ room.members }} в комнате</span><span>{{ room.mood }}</span></div>
-            <SessionProgress :room="room" :runtime="filmById(room.film).runtime" />
-            <div class="roomcard__foot"><a class="btn btn--sm" :class="room.private ? 'btn--ghost' : 'btn--primary'" href="room.html">{{ room.private ? 'По приглашению' : 'Войти' }}</a></div>
-          </div>
-        </article>
+      <RoomCard v-for="room in ROOMS" :key="room.id" :room="room" />
       </div>
   </div>
 </section>
