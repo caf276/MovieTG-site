@@ -30,3 +30,31 @@ test('home and UI kit show the current session and room cards', async ({ page })
   await page.getByRole('button', { name: 'драма', exact: true }).click();
   await expect(page.getByRole('button', { name: 'драма', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('the ambient beam blends into the background at its lower edge', async ({ page }) => {
+  await page.setViewportSize({ width: 1480, height: 1000 });
+  await page.goto('/index.html');
+  const beam = await page.locator('.ambient__beam').boundingBox();
+  const png = await page.screenshot({
+    clip: { x: 100, y: Math.round(beam.y + beam.height) - 3, width: 340, height: 6 },
+    scale: 'css',
+    // Measure the background, not the content or film grain in front of it.
+    style: '.page, .grain { visibility: hidden }',
+  });
+  const jump = await page.evaluate(async src => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const meanGreen = y => {
+      const { data } = context.getImageData(0, y, image.width, 3);
+      let sum = 0;
+      for (let i = 1; i < data.length; i += 4) sum += data[i];
+      return sum / (data.length / 4);
+    };
+    return Math.abs(meanGreen(0) - meanGreen(3));
+  }, `data:image/png;base64,${png.toString('base64')}`);
+  expect(jump).toBeLessThan(2);
+});
