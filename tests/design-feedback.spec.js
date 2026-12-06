@@ -58,3 +58,29 @@ test('the ambient beam blends into the background at its lower edge', async ({ p
   }, `data:image/png;base64,${png.toString('base64')}`);
   expect(jump).toBeLessThan(2);
 });
+
+for (const width of [320, 390, 1100, 1440]) {
+  test(`room cards keep the progress and action together at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/index.html#rooms');
+    await page.evaluate(() => document.fonts.ready);
+    const cards = page.locator('#roomsGrid .roomcard');
+    await expect(cards).toHaveCount(4);
+    const geometry = await cards.evaluateAll(rooms => rooms.map(card => {
+      const box = card.getBoundingClientRect();
+      const progress = card.querySelector('.session-progress').getBoundingClientRect();
+      const button = card.querySelector('.roomcard__foot a').getBoundingClientRect();
+      return { left: box.left, right: box.right, height: box.height,
+        bottomInset: box.bottom - button.bottom, gap: button.top - progress.bottom };
+    }));
+    for (const card of geometry) {
+      expect(card.left).toBeGreaterThanOrEqual(0);
+      expect(card.right).toBeLessThanOrEqual(width);
+      expect(Math.abs(card.height - geometry[0].height)).toBeLessThan(1);
+      expect(Math.abs(card.bottomInset - geometry[0].bottomInset)).toBeLessThan(1);
+      expect(card.gap).toBeGreaterThanOrEqual(8);
+      expect(card.gap).toBeLessThanOrEqual(16);
+    }
+  });
+}

@@ -30,8 +30,14 @@ if (+params.get('year')) state.yearFrom = state.yearTo = +params.get('year');
 const years = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, index) => ({
   value: MAX_YEAR - index, label: String(MAX_YEAR - index),
 }));
-const yearsFrom = [{ value: 0, label: 'с любого' }, ...years];
-const yearsTo = [{ value: 0, label: 'по любой' }, ...years];
+const yearsFrom = computed(() => [
+  { value: 0, label: 'с любого' },
+  ...years.filter(({ value }) => !state.yearTo || value <= state.yearTo),
+]);
+const yearsTo = computed(() => [
+  { value: 0, label: 'по любой' },
+  ...years.filter(({ value }) => !state.yearFrom || value >= state.yearFrom),
+]);
 const showCountries = ref(false);
 const countries = computed(() => showCountries.value ? ALL_COUNTRIES : ALL_COUNTRIES.slice(0, 6));
 const sheet = ref(false);
@@ -78,9 +84,6 @@ const bits = computed(() => {
   return bits;
 });
 function toggle(values, value) { values.has(value) ? values.delete(value) : values.add(value); }
-function fixYears(changed) {
-  if (state.yearFrom && state.yearTo && state.yearTo < state.yearFrom) state[changed === 'from' ? 'yearTo' : 'yearFrom'] = 0;
-}
 function reset() { Object.assign(state, initial()); }
 function clear(bit) {
   if (bit.kind === 'genre') state.genres.delete(bit.v);
@@ -126,8 +129,8 @@ function clear(bit) {
       <div class="filters__group">
         <div class="filters__label">Год выхода</div>
         <div class="filters__pair">
-          <ChoiceMenu id="yearFrom" label="Год от" compact v-model="state.yearFrom" :options="yearsFrom" @update:model-value="fixYears('from')" />
-          <ChoiceMenu id="yearTo" label="Год до" compact v-model="state.yearTo" :options="yearsTo" @update:model-value="fixYears('to')" />
+          <ChoiceMenu id="yearFrom" label="Год от" compact v-model="state.yearFrom" :options="yearsFrom" />
+          <ChoiceMenu id="yearTo" label="Год до" compact v-model="state.yearTo" :options="yearsTo" />
         </div>
       </div>
 

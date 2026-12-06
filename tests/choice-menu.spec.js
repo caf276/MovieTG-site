@@ -42,16 +42,38 @@ for (const width of [320, 1440]) {
     if (width === 320) await expect(page.locator('#filters')).toHaveClass(/is-open/);
 
     const lower = await openMenu(page, 'yearFrom');
-    await lower.option('2024').click();
-    await expect(lower.trigger).toHaveText('2024');
+    await lower.option('2022').click();
+    await expect(lower.trigger).toHaveText('2022');
     const upper = await openMenu(page, 'yearTo');
+    await expect(upper.option('2021')).toHaveCount(0);
     await upper.option('2023').click();
     await expect(upper.trigger).toHaveText('2023');
-    await expect(lower.trigger).toHaveText('с любого');
-    await expect(page.locator('#catalogGrid a[href*="oppenheimer"]').first()).toBeVisible();
-    await expect(page.locator('#catalogGrid a[href*="dune-2"]')).toHaveCount(0);
+    await expect(lower.trigger).toHaveText('2022');
+    const grid = page.locator('#catalogGrid');
+    await expect(grid.locator('a[href*="oppenheimer"]').first()).toBeVisible();
+    await expect(grid.locator('a[href*="dune-2"]')).toHaveCount(0);
+    await expect(grid.locator('a[href$="film=dune"]')).toHaveCount(0);
+
+    await openMenu(page, 'yearFrom');
+    await expect(lower.option('2024')).toHaveCount(0);
+    await lower.option('2023').click();
+    await expect(lower.trigger).toHaveText('2023');
+    await expect(upper.trigger).toHaveText('2023');
+
+    await openMenu(page, 'yearTo');
+    await upper.option('по любой').click();
+    await expect(lower.trigger).toHaveText('2023');
+    await expect(grid.getByRole('link', { name: 'Дюна: Часть вторая', exact: true })).toBeVisible();
     await page.locator('#resetFilters').click();
+    await expect(lower.trigger).toHaveText('с любого');
     await expect(upper.trigger).toHaveText('по любой');
+
+    await openMenu(page, 'yearTo');
+    await upper.option('2024').click();
+    await openMenu(page, 'yearFrom');
+    await lower.option('2023').click();
+    await expect(lower.trigger).toHaveText('2023');
+    await expect(upper.trigger).toHaveText('2024');
   });
 }
 

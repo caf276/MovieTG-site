@@ -13,8 +13,10 @@ defineProps({ room: { type: Object, required: true } });
     <h3 class="roomcard__title"><span v-if="room.private" class="icon-inline" v-html="icon('lock', 14)"></span>{{ room.title }}</h3>
     <div class="roomcard__host"><span class="avatar avatar--xs"><img :src="`assets/avatars/${USERS[room.host].avatar}.jpg`" alt="" width="24" height="24"></span><b>{{ USERS[room.host].nick }}</b><span class="icon-inline" v-html="icon('crown', 11, 'crown')"></span></div>
     <div class="roomcard__facts"><span><span class="icon-inline" v-html="icon('users', 11)"></span> {{ room.members }} в комнате</span><span>{{ room.mood }}</span></div>
-    <SessionProgress :room="room" :runtime="filmById(room.film).runtime" />
-    <div class="roomcard__foot"><a class="btn btn--sm" :class="room.private ? 'btn--ghost' : 'btn--primary'" href="room.html">{{ room.private ? 'По приглашению' : 'Войти' }}</a></div>
+    <div class="roomcard__playback">
+      <SessionProgress :room="room" :runtime="filmById(room.film).runtime" />
+      <div class="roomcard__foot"><a class="btn btn--sm" :class="room.private ? 'btn--ghost' : 'btn--primary'" href="room.html">{{ room.private ? 'По приглашению' : 'Войти' }}</a></div>
+    </div>
   </div>
 </article>
 </template>
