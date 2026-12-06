@@ -12,7 +12,7 @@ export default defineConfig({
     name: 'local-prototype-media',
     apply: 'build',
     writeBundle({ dir }) {
-      for (const asset of ['posters', 'avatars', 'favicon.svg']) {
+      for (const asset of ['posters', 'avatars', 'trailers', 'favicon.svg']) {
         cpSync(fromRoot(`./assets/${asset}`), `${dir}/assets/${asset}`, { recursive: true });
       }
     },

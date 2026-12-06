@@ -2,10 +2,14 @@
 import { onMounted } from 'vue';
 import duneKeyArt from '../../assets/film-art/dune-2.webp';
 import inceptionKeyArt from '../../assets/film-art/inception.webp';
+import FilmTrailer from '../components/FilmTrailer.vue';
 import { POSTER } from '../data.js';
-import { filmById, paletteOf, params } from '../shared.js';
+import { seriesOf, TRAILERS } from '../film-extras.js';
+import { filmById, icon, paletteOf, params } from '../shared.js';
 
 const film = filmById(params.get('film'));
+const trailer = film && TRAILERS[film.id];
+const series = film ? seriesOf(film) : [];
 const artByFilm = {
   'dune-2': { src: duneKeyArt, width: 1440, height: 2160 },
   inception: { src: inceptionKeyArt, width: 1280, height: 720, landscape: true },
@@ -36,8 +40,11 @@ onMounted(() => {
         В каталог
       </a>
       <article v-if="film" class="film-detail__layout" aria-labelledby="filmTitle">
-        <div class="film-detail__art" :class="{ 'film-detail__art--key': keyArt, 'film-detail__art--landscape': artwork.landscape }">
-          <img :src="artwork.src" :alt="`${artwork.landscape ? 'Кадр из фильма' : 'Постер'} «${film.title}»`" :width="artwork.width" :height="artwork.height" fetchpriority="high">
+        <div class="film-detail__visual" :class="{ 'film-detail__visual--key': keyArt }">
+          <div class="film-detail__art" :class="{ 'film-detail__art--landscape': artwork.landscape }">
+            <img :src="artwork.src" :alt="`${artwork.landscape ? 'Кадр из фильма' : 'Постер'} «${film.title}»`" :width="artwork.width" :height="artwork.height" fetchpriority="high">
+          </div>
+          <FilmTrailer v-if="trailer" :film="film" :video="trailer" />
         </div>
         <div class="film-detail__copy">
           <header class="film-detail__heading">
@@ -80,6 +87,23 @@ onMounted(() => {
         <p>Проверьте ссылку или выберите фильм в каталоге.</p>
       </section>
     </div>
+  </div>
+  <div v-if="series.length" class="wrap film-extras">
+    <section class="film-series" aria-labelledby="filmSeriesTitle">
+      <h2 id="filmSeriesTitle">Фильмы серии</h2>
+      <div v-for="group in series" :key="group.label" class="film-series__group">
+        <h3>{{ group.label }}</h3>
+        <ul class="film-series__list" role="list">
+          <li v-for="part in group.films" :key="part.id">
+            <a class="film-series__film" :href="`film.html?film=${part.id}`">
+              <img :src="POSTER(part.id)" alt="" width="56" height="84" loading="lazy" decoding="async">
+              <span class="film-series__text"><strong>{{ part.title }}</strong><span>{{ part.year }}</span></span>
+              <span class="film-series__arrow icon-inline" v-html="icon('chevRight', 18)"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -140,12 +164,16 @@ onMounted(() => {
   inset: 0;
   background: linear-gradient(90deg, rgba(11, 12, 16, .92), rgba(11, 12, 16, .62) 37%, transparent 76%);
 }
+.film-detail__visual {
+  position: absolute;
+  inset: 0 0 0 32%;
+  pointer-events: none;
+}
 .film-detail__art {
   position: absolute;
   z-index: -1;
-  inset: 0 0 0 32%;
+  inset: 0;
   overflow: hidden;
-  pointer-events: none;
   background: var(--film-ambient);
   mask-image: linear-gradient(90deg, transparent 2%, #000 38%, #000 78%, transparent 98%),
     linear-gradient(180deg, transparent 2%, #000 13%, #000 64%, transparent 97%);
@@ -240,15 +268,60 @@ onMounted(() => {
 .film-detail__ring svg { width: 100%; fill: none; stroke: var(--line-3); stroke-width: 5; }
 .film-detail__arc { stroke: var(--accent); stroke-linecap: round; }
 .film-detail .empty h1 { font-size: var(--t-h1); }
+.film-extras { padding-bottom: clamp(40px, 6vw, 80px); }
+.film-series h2 { margin-bottom: var(--sp-4); }
+.film-series__group + .film-series__group { margin-top: var(--sp-5); }
+.film-series__group h3 {
+  margin-bottom: var(--sp-2);
+  color: var(--text-dim);
+  font: 600 var(--t-sm) var(--f-text);
+}
+.film-series__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.film-series__film {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--ink-2);
+}
+.film-series__film:is(:hover, :focus-visible) { border-color: var(--line-3); }
+.film-series__film img {
+  display: block;
+  width: 52px;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--r-xs);
+  object-fit: cover;
+}
+.film-series__text { display: grid; gap: var(--sp-1); }
+.film-series__text strong { overflow-wrap: anywhere; }
+.film-series__text > span { color: var(--text-dim); font: var(--t-xs) var(--f-mono); }
+.film-series__arrow { color: var(--text-dim); }
+.film-series__film:is(:hover, :focus-visible) .film-series__arrow { color: var(--accent); }
+@media (min-width: 681px) and (max-width: 1099px) {
+  .film-detail__visual { --trailer-x: 62%; }
+}
 @media (min-width: 1100px) {
   .film-detail__copy { width: min(53%, 580px); }
-  .film-detail__art {
+  .film-detail__visual {
     inset: 0 0 0 auto;
     width: clamp(590px, 54vw, 680px);
+  }
+  .film-detail__visual--key { width: clamp(610px, 59vw, 830px); }
+  .film-detail__art {
     mask-image: linear-gradient(90deg, transparent 2%, #000 34%, #000 67%, transparent 98%),
       linear-gradient(180deg, transparent 2%, #000 18%, #000 65%, transparent 97%);
   }
-  .film-detail__art--key { width: clamp(610px, 59vw, 830px); }
   .film-detail__art::after { content: none; }
   .film-detail__art img { filter: brightness(.8); }
   .film-detail__art--landscape img { object-position: 55% center; }
@@ -261,9 +334,13 @@ onMounted(() => {
     color: var(--text);
   }
   .film-detail__layout { display: block; min-height: 0; padding-top: clamp(128px, 37vw, 225px); }
-  .film-detail__art {
+  .film-detail__visual {
+    --trailer-x: 50%;
+    --trailer-y: clamp(115px, 30vw, 165px);
     inset: 0 0 auto;
     height: clamp(245px, 66vw, 380px);
+  }
+  .film-detail__art {
     mask-image: linear-gradient(180deg, transparent 4px, #000 26%, #000 42%, transparent 98%);
   }
   .film-detail__art::after { background: linear-gradient(180deg, rgba(11, 12, 16, .65), transparent 36%); }
