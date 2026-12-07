@@ -4,6 +4,9 @@ import { ACHIEVEMENTS, LIBRARY } from '../data.js';
 import { icon, filmById, profile, session, toast, watchlist } from '../shared.js';
 import ChoiceMenu from '../components/ChoiceMenu.vue';
 import FilmCard from '../components/FilmCard.vue';
+import { connections } from '../social.js';
+
+const socialCounts = computed(() => connections('nika'));
 
 const TABS = [
   { key: "watching", label: "Смотрю" },
@@ -90,8 +93,8 @@ function saveEdit() {
         </div>
 
         <div class="profile-stats">
-          <div class="profile-stat"><b>128</b><span>друзей</span></div>
-          <div class="profile-stat"><b>1 240</b><span>подписчиков</span></div>
+          <a class="profile-stat profile-stat--link" href="friends.html"><b>{{ socialCounts.friends.length }}</b><span>друзей</span></a>
+          <a class="profile-stat profile-stat--link" href="friends.html?section=followers"><b>{{ socialCounts.followers.length }}</b><span>подписчиков</span></a>
           <div class="profile-stat"><b>412</b><span>часов</span></div>
           <div class="profile-stat"><b>37</b><span>комнат</span></div>
         </div>
