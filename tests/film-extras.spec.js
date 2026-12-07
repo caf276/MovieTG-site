@@ -1,48 +1,162 @@
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { FILMS } from '../src/data.js';
 
 const player = 'https://www.youtube-nocookie.com/embed/Way9Dexny3w';
+const trailerStage = page => page.locator('.film-trailer__stage');
+const trailerFrame = page => trailerStage(page).locator('iframe');
 
-test('opens the hero trailer from the keyboard and unloads it when dismissed', async ({ page }) => {
-  const requests = [];
-  await page.route(/youtube(?:-nocookie)?\.com|ytimg\.com/, route => {
-    requests.push(route.request().url());
-    return route.fulfill({ contentType: 'text/html', body: '<title>Trailer player</title>' });
-  });
+async function stubYouTube(page) {
+  await page.route('**/inline-trailers/index.json', route => route.fulfill({ json: {} }));
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Trailer player</title>' }));
+  await page.route('https://www.youtube.com/iframe_api', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      window.trailerCalls = [];
+      window.YT = {
+        PlayerState: { ENDED: 0, PLAYING: 1 },
+        Player: class {
+          constructor(frame, { events }) {
+            this.frame = frame;
+            window.trailerEvent = (name, data) => events[name]({ target: this, data });
+            setTimeout(() => events.onReady({ target: this }));
+          }
+          mute() { trailerCalls.push('mute'); }
+          unMute() { trailerCalls.push('unMute'); }
+          playVideo() { trailerCalls.push('playVideo'); }
+          destroy() { this.frame.remove(); trailerCalls.push('destroy'); }
+        },
+      };
+      window.onYouTubeIframeAPIReady();
+    `,
+  }));
+}
 
+test('Dune autoplays the bundled demo with its own ambient still', async ({ page }) => {
   await page.goto('/film.html?film=dune-2');
-  const launch = page.getByRole('article', { name: 'Дюна: Часть вторая' }).getByRole('button', { name: 'Смотреть трейлер' });
-  const trailer = page.getByRole('dialog', { name: 'Трейлер: Дюна: Часть вторая' });
-  await expect(launch).toBeInViewport();
-  await expect(trailer).toBeHidden();
-  await expect(page.locator('iframe')).toHaveCount(0);
-  expect(requests).toEqual([]);
+  const video = page.locator('.film-detail__art video');
+  await expect(video).toHaveAttribute('src', /\/inline-trailers\/dune-2-demo\.mp4$/);
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(.1);
+  await expect(page.getByText('Деморолик · не кадры из фильма', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Включить звук трейлера' })).toHaveCount(0);
+  const still = await page.locator('.film-page__ambient').evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+  expect(still).toContain('/inline-trailers/dune-2-demo.webp');
+  await expect(trailerFrame(page)).toHaveCount(0);
+});
 
-  await page.getByRole('link', { name: 'В каталог', exact: true }).focus();
-  await page.keyboard.press('Tab');
-  await expect(launch).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(trailer).toBeVisible();
-  const frame = trailer.locator('iframe');
+for (const width of [390, 1440]) {
+  test(`self-hosted trailer replaces the poster inside the same mask at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const youtube = [];
+    await page.route(/youtube(?:-nocookie)?\.com/, route => {
+      youtube.push(route.request().url());
+      return route.abort();
+    });
+    await page.route('**/inline-trailers/index.json', route => route.fulfill({ json: { 'dune-2': 'trailer-test.webm' } }));
+    await page.route('**/inline-trailers/trailer-test.webm', route => route.fulfill({
+      contentType: 'video/webm',
+      path: fileURLToPath(new URL('./fixtures/trailer-test.webm', import.meta.url)),
+    }));
+    await page.goto('/film.html?film=dune-2');
+    const art = page.locator('.film-detail__art');
+    const poster = art.locator('img');
+    const video = art.locator('video');
+    await expect(video).toHaveJSProperty('muted', true);
+    await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(.1);
+    await expect(art).toHaveCSS('mask-image', /linear-gradient/);
+    await expect(video).toHaveCSS('opacity', '1');
+    await expect(video).toHaveCSS('object-fit', 'cover');
+    expect(await video.boundingBox()).toEqual(await poster.boundingBox());
+    expect(youtube).toEqual([]);
+    await page.getByRole('button', { name: 'Включить звук трейлера' }).click();
+    await expect(video).toHaveJSProperty('muted', false);
+    await page.getByRole('button', { name: 'Вернуть постер' }).click();
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video).toHaveCSS('opacity', '0');
+    await expect(poster).toBeVisible();
+    expect(await page.pageErrors()).toEqual([]);
+  });
+}
+
+test('falls back to the YouTube player when the registered video file is missing', async ({ page }) => {
+  await stubYouTube(page);
+  await page.route('**/inline-trailers/index.json', route => route.fulfill({ json: { 'dune-2': 'missing.mp4' } }));
+  await page.route('**/inline-trailers/missing.mp4', route => route.fulfill({ status: 404 }));
+  await page.goto('/film.html?film=dune-2');
+  await expect.poll(() => page.evaluate(() => window.trailerCalls)).toEqual(['mute', 'playVideo']);
+  await expect(page.locator('.film-detail__art video')).toHaveCount(0);
+  await expect(page.locator('.film-detail__art img')).toBeVisible();
+  await page.evaluate(() => window.trailerEvent('onStateChange', 1));
+  await expect(trailerStage(page)).toHaveCSS('opacity', '1');
+});
+
+test('starts muted in the poster scene and keeps the poster until playback', async ({ page }) => {
+  await stubYouTube(page);
+  await page.goto('/film.html?film=dune-2');
+  const frame = trailerFrame(page);
+  const poster = page.locator('.film-detail__art img');
+  await expect(poster).toBeVisible();
+  const initialArt = await poster.boundingBox();
   await expect(frame).toHaveAttribute('title', 'Трейлер: Дюна: Часть вторая');
   const url = new URL(await frame.getAttribute('src'));
   expect(url.origin + url.pathname).toBe(player);
-  await expect.poll(() => requests.length).toBe(1);
-  await expect(trailer.getByRole('link', { name: 'Открыть на YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=Way9Dexny3w');
+  expect(url.searchParams.get('playsinline')).toBe('1');
+  await expect.poll(() => page.evaluate(() => window.trailerCalls)).toEqual(['mute', 'playVideo']);
+  await expect(trailerStage(page)).toHaveCSS('opacity', '0');
+  await expect(page.locator('.film-page__ambient')).not.toHaveClass(/is-trailer/);
+  await page.evaluate(() => window.trailerEvent('onStateChange', 1));
+  await expect(trailerStage(page)).toHaveCSS('opacity', '1');
+  await expect(page.locator('.film-page__ambient')).toHaveClass(/is-trailer/);
+  await expect(page.locator('.film-detail__art')).toHaveCSS('mask-image', /linear-gradient/);
+  expect(await poster.boundingBox()).toEqual(initialArt);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
 
-  const close = trailer.getByRole('button', { name: 'Закрыть плеер' });
-  await expect(close).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(trailer).toBeHidden();
-  await expect(page.locator('iframe')).toHaveCount(0);
-  await expect(launch).toBeFocused();
+test('lets viewers enable sound and return to the poster from the keyboard', async ({ page }) => {
+  await stubYouTube(page);
+  await page.goto('/film.html?film=dune-2');
+  await expect.poll(() => page.evaluate(() => window.trailerCalls)).toEqual(['mute', 'playVideo']);
+  await page.evaluate(() => window.trailerEvent('onStateChange', 1));
+  const sound = page.getByRole('button', { name: 'Включить звук трейлера' });
+  await sound.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.trailerCalls.at(-1))).toBe('unMute');
+  await expect(page.getByRole('button', { name: 'Выключить звук трейлера' })).toBeFocused();
+  const playback = page.getByRole('button', { name: 'Вернуть постер' });
+  await playback.focus();
+  await page.keyboard.press('Enter');
+  await expect(trailerFrame(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Смотреть трейлер' })).toBeFocused();
+  await expect(page.locator('.film-page__ambient')).not.toHaveClass(/is-trailer/);
+  await page.getByRole('button', { name: 'Смотреть трейлер' }).click();
+  await expect.poll(() => page.evaluate(() => window.trailerCalls.slice(-3))).toEqual(['destroy', 'mute', 'playVideo']);
+  expect(await page.pageErrors()).toEqual([]);
+});
 
+test('keeps the poster and offers the source if autoplay is blocked', async ({ page }) => {
+  await stubYouTube(page);
+  await page.goto('/film.html?film=dune-2');
+  await expect.poll(() => page.evaluate(() => window.trailerCalls)).toEqual(['mute', 'playVideo']);
+  await page.evaluate(() => window.trailerEvent('onAutoplayBlocked'));
+  await expect(trailerFrame(page)).toHaveCount(0);
+  await expect(page.locator('.film-detail__art img')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Открыть трейлер на YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=Way9Dexny3w');
+});
+
+test('does not autoplay when reduced motion is enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await stubYouTube(page);
+  await page.goto('/film.html?film=dune-2');
+  const launch = page.getByRole('button', { name: 'Смотреть трейлер' });
+  await expect(launch).toBeVisible();
+  await expect(trailerFrame(page)).toHaveCount(0);
   await launch.click();
-  await expect(trailer).toBeVisible();
-  await close.click();
-  await expect(trailer).toBeHidden();
-  await expect(page.locator('iframe')).toHaveCount(0);
-  await expect(launch).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.trailerCalls)).toEqual(['mute', 'playVideo']);
+  await page.evaluate(() => window.trailerEvent('onStateChange', 1));
+  await expect(trailerStage(page)).toHaveCSS('opacity', '1');
+  const duration = await trailerStage(page).evaluate(el => getComputedStyle(el).transitionDuration);
+  expect(Number.parseFloat(duration)).toBeLessThan(.001);
 });
 
 test('every catalog film has its own trailer link and local preview', async ({ request }) => {
@@ -80,6 +194,7 @@ test('a prequel follows story chronology, not release dates', async ({ page }) =
 });
 
 test('standalone and unknown films do not show empty series panels', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/film.html?film=inception');
   await expect(page.getByRole('button', { name: 'Смотреть трейлер' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Фильмы серии' })).toHaveCount(0);
@@ -89,29 +204,28 @@ test('standalone and unknown films do not show empty series panels', async ({ pa
   await expect(page.getByRole('region', { name: 'Фильмы серии' })).toHaveCount(0);
 });
 
-for (const width of [320, 390, 1440]) {
-  test(`trailer and series fit a ${width}px viewport`, async ({ page }) => {
+for (const width of [320, 390, 834, 1440]) {
+  test(`inline trailer and series fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    await stubYouTube(page);
     await page.goto('/film.html?film=dune-2');
-    const launch = page.getByRole('button', { name: 'Смотреть трейлер' });
-    const poster = page.locator('.film-detail__art img');
-    await expect(launch).toBeInViewport();
-    const [button, art] = await Promise.all([launch.boundingBox(), poster.boundingBox()]);
-    expect(button.x).toBeGreaterThanOrEqual(art.x);
-    expect(button.y).toBeGreaterThanOrEqual(art.y);
-    expect(button.x + button.width).toBeLessThanOrEqual(art.x + art.width);
-    expect(button.y + button.height).toBeLessThanOrEqual(art.y + art.height);
-    expect(button.height).toBeGreaterThanOrEqual(44);
-    const series = page.getByRole('region', { name: 'Фильмы серии' });
-    await expect(series).toBeVisible();
-    expect(await series.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '' }));
-    await launch.click();
-    const trailer = page.getByRole('dialog');
-    await expect(trailer).toBeVisible();
-    const playerBounds = await trailer.locator('iframe').boundingBox();
+    await expect.poll(() => page.evaluate(() => window.trailerCalls)).toEqual(['mute', 'playVideo']);
+    await page.evaluate(() => window.trailerEvent('onStateChange', 1));
+    const frame = trailerFrame(page);
+    await expect(frame).toBeInViewport();
+    const [playerBounds, art, title] = await Promise.all([
+      frame.boundingBox(), page.locator('.film-detail__art img').boundingBox(), page.locator('#filmTitle').boundingBox(),
+    ]);
     expect(playerBounds.height).toBeGreaterThanOrEqual(200);
     expect(playerBounds.width).toBeGreaterThanOrEqual(200);
-    expect(playerBounds.x + playerBounds.width).toBeLessThanOrEqual(width);
+    expect(playerBounds.x).toBeGreaterThanOrEqual(art.x);
+    expect(playerBounds.y).toBeGreaterThanOrEqual(art.y);
+    expect(playerBounds.x + playerBounds.width).toBeLessThanOrEqual(Math.min(width, art.x + art.width));
+    expect(playerBounds.y + playerBounds.height).toBeLessThanOrEqual(art.y + art.height);
+    if (width <= 680) expect(playerBounds.y + playerBounds.height).toBeLessThanOrEqual(title.y);
+    await expect(page.getByRole('button', { name: 'Вернуть постер' })).toBeVisible();
+    const series = page.getByRole('region', { name: 'Фильмы серии' });
+    await expect(series).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 import duneKeyArt from '../../assets/film-art/dune-2.webp';
 import inceptionKeyArt from '../../assets/film-art/inception.webp';
 import FilmTrailer from '../components/FilmTrailer.vue';
@@ -9,6 +9,9 @@ import { filmById, icon, paletteOf, params } from '../shared.js';
 
 const film = filmById(params.get('film'));
 const trailer = film && TRAILERS[film.id];
+const trailerMode = ref(null);
+const defaultTrailerStill = trailer ? `url('assets/trailers/${film.id}.webp')` : null;
+const trailerStill = ref(defaultTrailerStill);
 const series = film ? seriesOf(film) : [];
 const artByFilm = {
   'dune-2': { src: duneKeyArt, width: 1440, height: 2160 },
@@ -18,6 +21,11 @@ const keyArt = film && artByFilm[film.id];
 const artwork = film && (keyArt || { src: POSTER(film.id), width: 520, height: 780 });
 const [ambient, rim] = paletteOf(film?.id);
 const runtime = film && [Math.floor(film.runtime / 60) && `${Math.floor(film.runtime / 60)} ч`, film.runtime % 60 && `${film.runtime % 60} мин`].filter(Boolean).join(' ');
+
+function onTrailerPlaying(mode, still) {
+  trailerMode.value = mode;
+  if (mode) trailerStill.value = still ? `url("${still}")` : defaultTrailerStill;
+}
 
 function createRoom() {
   const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -30,21 +38,21 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="film-page" :style="{ '--film-ambient': ambient, '--film-rim': rim }">
-    <div v-if="film" class="film-page__ambient" aria-hidden="true">
+  <div class="film-page" :style="{ '--film-ambient': ambient, '--film-rim': rim, '--trailer-still': trailerStill }">
+    <div v-if="film" class="film-page__ambient" :class="{ 'is-trailer': Boolean(trailerMode) }" aria-hidden="true">
       <img :src="artwork.src" alt="" decoding="async">
     </div>
-    <div class="wrap film-detail" :class="{ 'film-detail--scene': film }">
+    <div class="wrap film-detail" :class="{ 'film-detail--scene': film, 'film-detail--trailer': trailer }">
       <a class="film-detail__back" href="catalog.html">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m7-7-7 7 7 7"/></svg>
         В каталог
       </a>
       <article v-if="film" class="film-detail__layout" aria-labelledby="filmTitle">
-        <div class="film-detail__visual" :class="{ 'film-detail__visual--key': keyArt }">
-          <div class="film-detail__art" :class="{ 'film-detail__art--landscape': artwork.landscape }">
+        <div id="filmTrailerStage" class="film-detail__visual"
+          :class="{ 'film-detail__visual--key': keyArt, 'is-embed': trailerMode === 'embed' }">
+          <div id="filmTrailerArt" class="film-detail__art" :class="{ 'film-detail__art--landscape': artwork.landscape }">
             <img :src="artwork.src" :alt="`${artwork.landscape ? 'Кадр из фильма' : 'Постер'} «${film.title}»`" :width="artwork.width" :height="artwork.height" fetchpriority="high">
           </div>
-          <FilmTrailer v-if="trailer" :film="film" :video="trailer" />
         </div>
         <div class="film-detail__copy">
           <header class="film-detail__heading">
@@ -80,6 +88,7 @@ onMounted(() => {
               <figcaption>Рейтинг<br>в каталоге</figcaption>
             </figure>
           </div>
+          <FilmTrailer v-if="trailer" :film="film" :video="trailer" @playing="onTrailerPlaying" />
         </div>
       </article>
       <section v-else class="empty">
@@ -131,6 +140,7 @@ onMounted(() => {
   min-height: clamp(410px, 36vw, 540px);
 }
 .film-page {
+  --film-dissolve: 740ms cubic-bezier(.22, .61, .36, 1);
   position: relative;
   isolation: isolate;
 }
@@ -148,7 +158,8 @@ onMounted(() => {
   background: radial-gradient(ellipse at 75% 28%,
     color-mix(in srgb, var(--film-rim) 50%, transparent), transparent 80%);
 }
-.film-page__ambient img {
+.film-page__ambient img,
+.film-page__ambient::before {
   display: block;
   width: 100%;
   height: 100%;
@@ -157,7 +168,18 @@ onMounted(() => {
   transform: scale(1.2);
   filter: blur(clamp(52px, 7vw, 130px)) saturate(.88) brightness(.53);
   opacity: .63;
+  transition: opacity var(--film-dissolve);
 }
+/* The YouTube frame is cross-origin; the local trailer still lights its surroundings. */
+.film-page__ambient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--trailer-still, none) center / cover no-repeat;
+  opacity: 0;
+}
+.film-page__ambient.is-trailer img { opacity: .18; }
+.film-page__ambient.is-trailer::before { opacity: .68; }
 .film-page__ambient::after {
   content: '';
   position: absolute;
@@ -178,14 +200,17 @@ onMounted(() => {
   mask-image: linear-gradient(90deg, transparent 2%, #000 38%, #000 78%, transparent 98%),
     linear-gradient(180deg, transparent 2%, #000 13%, #000 64%, transparent 97%);
   mask-composite: intersect;
+  transition: opacity var(--film-dissolve);
 }
-.film-detail__art img {
+.film-detail__visual.is-embed .film-detail__art { opacity: .08; }
+.film-detail__art img,
+.film-detail__art :deep(video) {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 26%;
-  filter: brightness(.83);
+  object-position: var(--film-art-focus, center 26%);
+  filter: brightness(var(--film-art-brightness, .83));
 }
 .film-detail__art::after {
   content: '';
@@ -194,6 +219,7 @@ onMounted(() => {
   background: linear-gradient(90deg, var(--ink-1), transparent 53%);
 }
 .film-detail__copy {
+  position: relative;
   width: min(57%, 620px);
   min-width: 0;
   padding-block: var(--sp-4);
@@ -309,11 +335,13 @@ onMounted(() => {
 .film-series__arrow { color: var(--text-dim); }
 .film-series__film:is(:hover, :focus-visible) .film-series__arrow { color: var(--accent); }
 @media (min-width: 681px) and (max-width: 1099px) {
-  .film-detail__visual { --trailer-x: 62%; }
+  .film-detail__visual { --trailer-start: 42%; }
 }
 @media (min-width: 1100px) {
   .film-detail__copy { width: min(53%, 580px); }
   .film-detail__visual {
+    --trailer-start: 22%;
+    --trailer-end: var(--pad);
     inset: 0 0 0 auto;
     width: clamp(590px, 54vw, 680px);
   }
@@ -323,8 +351,8 @@ onMounted(() => {
       linear-gradient(180deg, transparent 2%, #000 18%, #000 65%, transparent 97%);
   }
   .film-detail__art::after { content: none; }
-  .film-detail__art img { filter: brightness(.8); }
-  .film-detail__art--landscape img { object-position: 55% center; }
+  .film-detail__art { --film-art-brightness: .8; }
+  .film-detail__art--landscape { --film-art-focus: 55% center; }
 }
 @media (max-width: 680px) {
   .film-detail--scene .film-detail__back {
@@ -333,18 +361,22 @@ onMounted(() => {
     background: rgba(11, 12, 16, .86);
     color: var(--text);
   }
+  .film-detail--trailer {
+    --trailer-height: max(200px, calc((100vw - 2 * var(--pad)) * 9 / 16));
+    --trailer-top: calc(clamp(20px, 3vw, 42px) + var(--tap) + var(--sp-2));
+  }
   .film-detail__layout { display: block; min-height: 0; padding-top: clamp(128px, 37vw, 225px); }
+  .film-detail--trailer .film-detail__layout { padding-top: var(--trailer-height); }
   .film-detail__visual {
-    --trailer-x: 50%;
-    --trailer-y: clamp(115px, 30vw, 165px);
     inset: 0 0 auto;
     height: clamp(245px, 66vw, 380px);
   }
+  .film-detail--trailer .film-detail__visual { height: calc(var(--trailer-top) + var(--trailer-height) + var(--sp-5)); }
   .film-detail__art {
     mask-image: linear-gradient(180deg, transparent 4px, #000 26%, #000 42%, transparent 98%);
   }
   .film-detail__art::after { background: linear-gradient(180deg, rgba(11, 12, 16, .65), transparent 36%); }
-  .film-detail__art img { object-position: center 20%; }
+  .film-detail__art { --film-art-focus: center 20%; }
   .film-page__ambient {
     mask-image: linear-gradient(180deg, transparent 4px,
       rgba(0, 0, 0, .28) calc(var(--header-h) + 10px),
@@ -353,7 +385,10 @@ onMounted(() => {
   .film-page__ambient::after {
     background: linear-gradient(180deg, transparent, rgba(11, 12, 16, .83) 45%);
   }
-  .film-detail__copy { width: 100%; padding-block: 0; }
+  .film-detail__copy { display: flex; flex-direction: column; width: 100%; padding-block: 0; }
   .film-detail__copy h1 { font-size: clamp(1.75rem, 7.4vw, 2.8rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-page { --film-dissolve: 0s; }
 }
 </style>
