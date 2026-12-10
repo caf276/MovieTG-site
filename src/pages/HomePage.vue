@@ -56,20 +56,11 @@ const queued = computed(() => watchlist[film.value.id] ?? LIBRARY.will.includes(
         <div class="hero__actions">
           <a class="btn btn--primary btn--lg" :href="hasSession ? 'room.html' : `room.html?film=${film.id}`">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg>
-            Смотреть вместе
+            {{ hasSession ? 'Зайти в комнату' : 'Создать комнату' }}
           </a>
           <button class="btn btn--ghost btn--lg" type="button" data-add-list @click="toggleList" :aria-pressed="queued">
             <span class="icon-inline" v-html="icon(queued ? 'check' : 'plus', 16)"></span>{{ queued ? 'В «Буду смотреть»' : 'В список' }}
           </button>
-        </div>
-        <div class="hero__social" :hidden="!hasSession">
-          <div class="hero__faces">
-            <span class="avatar avatar--sm"><img src="assets/avatars/maks.jpg" alt="" width="30" height="30"></span>
-            <span class="avatar avatar--sm"><img src="assets/avatars/polina.jpg" alt="" width="30" height="30"></span>
-            <span class="avatar avatar--sm"><img src="assets/avatars/danya.jpg" alt="" width="30" height="30"></span>
-            <span class="avatar avatar--sm"><img src="assets/avatars/anya.jpg" alt="" width="30" height="30"></span>
-          </div>
-          <span>4 друга уже в комнате «Ночь Дюны»</span>
         </div>
       </div>
 
@@ -158,16 +149,13 @@ const queued = computed(() => watchlist[film.value.id] ?? LIBRARY.will.includes(
 <section class="section" id="collections" aria-labelledby="colTitle">
   <div class="wrap">
     <div class="sechead">
-      <div>
-        <span class="eyebrow" style="margin-bottom:10px">подборки</span>
-        <h2 class="sechead__title" id="colTitle">Собрано вручную</h2>
-      </div>
+      <h2 class="sechead__title" id="colTitle">Собрано вручную</h2>
       <a class="sechead__link" href="catalog.html">Все подборки <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </div>
     <div class="collections-grid" id="collectionsGrid">
         <a v-for="collection in COLLECTIONS" :key="collection.id" class="collection" href="catalog.html">
           <span class="collection__stack" aria-hidden="true"><img v-for="id in collection.films.slice(0, 3)" :key="id" :src="POSTER(id)" alt="" loading="lazy"></span>
-          <span class="collection__body"><span class="collection__count">{{ collection.films.length }} фильмов</span><span class="collection__title">{{ collection.title }}</span><span class="collection__desc">{{ collection.desc }}</span></span>
+          <span class="collection__body"><span class="collection__title">{{ collection.title }}</span><span class="collection__desc">{{ collection.desc }}</span></span>
         </a>
       </div>
   </div>

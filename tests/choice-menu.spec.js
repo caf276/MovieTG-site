@@ -61,12 +61,11 @@ for (const width of [320, 1440]) {
     await expect(upper.trigger).toHaveText('2023');
 
     await openMenu(page, 'yearTo');
-    await upper.option('по любой').click();
+    await upper.option('по 2020-е').click();
     await expect(lower.trigger).toHaveText('2023');
     await expect(grid.getByRole('link', { name: 'Дюна: Часть вторая', exact: true })).toBeVisible();
     await page.locator('#resetFilters').click();
-    await expect(lower.trigger).toHaveText('с любого');
-    await expect(upper.trigger).toHaveText('по любой');
+    await expect(lower.trigger).toHaveText('с 1990-х'); await expect(upper.trigger).toHaveText('по 2020-е');
 
     await openMenu(page, 'yearTo');
     await upper.option('2024').click();

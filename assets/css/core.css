@@ -55,11 +55,11 @@
   --sp-8: 64px;
   --sp-9: 96px;
 
-  --r-xs: 6px;
-  --r-sm: 10px;
+  --r-xs: 4px;
+  --r-sm: 8px;
   --r-md: 14px;
-  --r-lg: 20px;
-  --r-xl: 28px;
+  --r-lg: 14px;
+  --r-xl: 14px;
 
   --pad: clamp(16px, 3.2vw, 44px);
   --wrap: 1440px;
@@ -96,7 +96,10 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--ink-1);
+  background:
+    radial-gradient(110% 44% at 50% -6%, #141B28 0%, rgba(20, 27, 40, 0) 58%),
+    linear-gradient(180deg, #0B0D13 0%, #060709 100%);
+  background-color: #060709;
   color: var(--text);
   font-family: var(--f-text);
   font-size: var(--t-body);
@@ -179,7 +182,7 @@ ol {
 }
 *::-webkit-scrollbar-thumb {
   background: var(--ink-4);
-  border-radius: 99px;
+  border-radius: 8px;
   border: 3px solid var(--ink-1);
 }
 *::-webkit-scrollbar-thumb:hover {
@@ -190,6 +193,7 @@ ol {
    Ambient-слой: свет от «экрана» + зерно плёнки
    ============================================================ */
 
+/* One cool screen glow, no fixed colour mix: hue belongs to artwork and actions. */
 .ambient {
   position: fixed;
   inset: 0;
@@ -197,49 +201,8 @@ ol {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(120% 70% at 50% -10%, rgba(31, 40, 51, 0.85) 0%, transparent 62%),
+    radial-gradient(120% 70% at 50% -10%, #12161D 0%, transparent 62%),
     linear-gradient(180deg, #080A0E 0%, var(--ink-1) 42%, #080A0E 100%);
-}
-
-.ambient__blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.55;
-  will-change: transform;
-}
-
-.ambient__blob--a {
-  top: -18vh;
-  left: -8vw;
-  width: 52vw;
-  height: 52vw;
-  background: radial-gradient(circle, rgba(102, 252, 241, 0.16), transparent 68%);
-}
-
-.ambient__blob--b {
-  top: 8vh;
-  right: -14vw;
-  width: 46vw;
-  height: 46vw;
-  background: radial-gradient(circle, rgba(240, 182, 127, 0.12), transparent 70%);
-}
-
-.ambient__blob--c {
-  bottom: -30vh;
-  left: 26vw;
-  width: 60vw;
-  height: 44vw;
-  background: radial-gradient(circle, rgba(53, 217, 206, 0.09), transparent 72%);
-}
-
-.ambient__beam {
-  position: absolute;
-  inset: -20% -10% auto -10%;
-  height: 60vh;
-  background: conic-gradient(from 200deg at 50% 0%, transparent 0deg, rgba(102, 252, 241, 0.05) 18deg, transparent 40deg);
-  mask-image: linear-gradient(to bottom, #000 60%, transparent);
-  opacity: 0.7;
 }
 
 .grain {
@@ -287,10 +250,10 @@ ol {
   font-family: var(--f-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--t-micro);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--text-mute);
 }
+
 
 .sr-only {
   position: absolute;

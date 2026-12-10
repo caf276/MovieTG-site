@@ -15,19 +15,11 @@ const TABS = [
   { key: "history", label: "История просмотра" },
 ];
 
-const STATUS_FLAG = {
-  watching: { text: "Смотрю", cls: "film__flag--status" },
-  will: { text: "В списке", cls: "" },
-  watched: { text: "Просмотрено", cls: "" },
-  dropped: { text: "Заброшено", cls: "" },
-};
-
 const titles = ['Полуночный зритель', 'Хранитель подборок', 'Первый ряд', 'Без титула']
   .map(label => ({ value: label, label }));
 const active = ref('watching');
 const library = computed(() => ({ ...LIBRARY, will: [...new Set([...LIBRARY.will, ...Object.keys(watchlist).filter(id => watchlist[id])])].filter(id => watchlist[id] !== false && filmById(id)) }));
 const entries = computed(() => library.value[active.value].map(item => typeof item === 'string' ? { id: item } : item));
-const flag = computed(() => STATUS_FLAG[active.value] || { text: ({ liked: '♥', favorite: '★' })[active.value], cls: 'film__flag--status' });
 const avatarUrl = computed(() => `assets/avatars/${profile.avatar}.jpg`);
 const editing = ref(false);
 const editPanel = ref(null);
@@ -79,9 +71,8 @@ function saveEdit() {
             <span data-rank>Режиссёр II</span>
           </span>
           <span class="tag" data-title>{{ profile.title }}</span>
-          <span class="tag">{{ profile.city }}</span>
-          <span class="tag">с марта 2024</span>
         </div>
+        <p class="profile-place">{{ profile.city }} · с марта 2024</p>
 
         <div class="profile-level">
           <span class="profile-level__txt">LV 34</span>
@@ -91,7 +82,7 @@ function saveEdit() {
 
         <div class="profile-stats">
           <div class="profile-stat"><b>128</b><span>друзей</span></div>
-          <div class="profile-stat"><b>1 240</b><span>подписчиков</span></div>
+          <div class="profile-stat"><b>286</b><span>подписчиков</span></div>
           <div class="profile-stat"><b>412</b><span>часов</span></div>
           <div class="profile-stat"><b>37</b><span>комнат</span></div>
         </div>
@@ -162,10 +153,17 @@ function saveEdit() {
   <section class="section section--tight" aria-labelledby="achTitle">
     <div class="sechead">
       <h2 class="sechead__title" id="achTitle">Достижения</h2>
-      <span class="mono">6 из 12 открыто</span>
+      <span class="ach-count">6 из 8 открыто</span>
     </div>
     <div class="ach-grid" id="achGrid">
-      <article v-for="achievement in ACHIEVEMENTS" :key="achievement.name" class="ach" :class="{ 'ach--locked': achievement.locked, 'ach--gold': achievement.gold }">
+      <article v-for="achievement in ACHIEVEMENTS.filter(item => !item.locked)" :key="achievement.name" class="ach" :class="{ 'ach--gold': achievement.gold }">
+        <span class="ach__icon" v-html="icon(achievement.icon, 18)"></span>
+        <div class="ach__body"><div class="ach__name">{{ achievement.name }}</div><div class="ach__desc">{{ achievement.desc }}</div></div>
+      </article>
+    </div>
+    <h3 class="ach-subhead">Закрытые</h3>
+    <div class="ach-grid">
+      <article v-for="achievement in ACHIEVEMENTS.filter(item => item.locked)" :key="achievement.name" class="ach ach--locked">
         <span class="ach__icon" v-html="icon(achievement.icon, 18)"></span>
         <div class="ach__body"><div class="ach__name">{{ achievement.name }}</div><div class="ach__desc">{{ achievement.desc }}</div></div>
       </article>
@@ -180,7 +178,7 @@ function saveEdit() {
     </div>
     <div class="profile-panel">
       <div class="grid-films" id="libGrid" v-show="entries.length">
-      <FilmCard v-for="entry in entries" :key="entry.id" :film="filmById(entry.id)" :flag="flag.text" :flag-class="flag.cls" :progress="entry.progress" :when="entry.when" />
+      <FilmCard v-for="entry in entries" :key="entry.id" :film="filmById(entry.id)" :progress="entry.progress" :when="entry.when" />
     </div>
       <div class="empty" id="libEmpty" v-show="!entries.length">
         <span class="empty__icon">

@@ -31,11 +31,11 @@ const years = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, index) => ({
   value: MAX_YEAR - index, label: String(MAX_YEAR - index),
 }));
 const yearsFrom = computed(() => [
-  { value: 0, label: 'с любого' },
+  { value: 0, label: 'с 1990-х' },
   ...years.filter(({ value }) => !state.yearTo || value <= state.yearTo),
 ]);
 const yearsTo = computed(() => [
-  { value: 0, label: 'по любой' },
+  { value: 0, label: 'по 2020-е' },
   ...years.filter(({ value }) => !state.yearFrom || value >= state.yearFrom),
 ]);
 const showCountries = ref(false);
@@ -122,7 +122,7 @@ function clear(bit) {
       </div>
 
       <div class="filters__group">
-        <div class="filters__label">Рейтинг <b id="ratingLabel">{{ `от ${state.minRating.toFixed(1)}` }}</b></div>
+        <div class="filters__label">Рейтинг <b id="ratingLabel">{{ state.minRating ? `от ${state.minRating.toFixed(1)}` : 'любой' }}</b></div>
         <input class="range" id="ratingRange" v-model.number="state.minRating" :style="{ '--fill': `${state.minRating / 9 * 100}%` }" type="range" min="0" max="9" step="0.5" aria-label="Минимальный рейтинг">
       </div>
 

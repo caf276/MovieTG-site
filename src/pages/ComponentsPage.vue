@@ -153,7 +153,6 @@ const visibility = ref('Открытая');
     <div class="kit__row" style="margin-top:14px">
       <span class="tag tag--gold">Режиссёр II</span>
       <span class="tag">Москва</span>
-      <span class="syncbadge"><span class="icon-inline" v-html="icon('check', 12)"></span>Синхронизировано с ведущим</span>
       <span class="member__time member__time--lag">01:19:04</span>
     </div>
     <div class="kit__row" style="margin-top:14px">

@@ -206,12 +206,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="ambient" aria-hidden="true">
-    <span class="ambient__blob ambient__blob--a"></span>
-    <span class="ambient__blob ambient__blob--b"></span>
-    <span class="ambient__blob ambient__blob--c"></span>
-    <span class="ambient__beam"></span>
-  </div>
+  <div class="ambient" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
 
@@ -332,8 +327,8 @@ onUnmounted(() => {
         <div class="footer__bottom">
           <span>© 2026 MovieTG. Демонстрационный прототип интерфейса.</span>
           <div class="row">
-            <button class="mono" data-guest type="button" style="letter-spacing:.08em" @click="guestView">Гостевой вид</button>
-            <button v-show="!session.guest" class="mono" data-logout type="button" style="letter-spacing:.08em" @click="logout">Выйти из аккаунта</button>
+            <button class="auth-alt" data-guest type="button" @click="guestView">Гостевой вид</button>
+            <button v-show="!session.guest" class="auth-alt" data-logout type="button" @click="logout">Выйти из аккаунта</button>
           </div>
         </div>
       </div>
@@ -370,11 +365,6 @@ onUnmounted(() => {
           <span class="eyebrow" style="margin-bottom:14px">MovieTG</span>
           <h2 id="authTitle">Смотреть вместе — не значит порознь</h2>
           <p>Одна комната, один таймкод и чат, в котором не нужно пересказывать, что происходит на экране.</p>
-          <div class="modal__artstats">
-            <div><b>412</b><span class="mono">часов в кино</span></div>
-            <div><b>28</b><span class="mono">стран</span></div>
-            <div><b>1 240</b><span class="mono">комнат сегодня</span></div>
-          </div>
         </div>
       </div>
 

@@ -198,12 +198,6 @@ onUnmounted(() => {
             <img id="playerArt" :src="art" :alt="`Кадр из фильма «${film.title}»`" width="1600" height="900">
           </div>
 
-          <div class="player__top">
-            <span class="syncbadge" id="syncBadge">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>
-              {{ createdRoom ? 'Вы управляете просмотром' : 'синхронизировано с ведущим' }}
-            </span>
-          </div>
 
           <div class="player__center">
             <button class="player__bigplay" id="bigPlay" type="button" :aria-label="playLabel" @click="playing = !playing">
@@ -217,8 +211,8 @@ onUnmounted(() => {
                 <span class="player__buffer"></span>
                 <span class="player__fill" id="scrubFill" :style="{ width: positionPct }"></span>
                 <span class="player__knob" id="scrubKnob" :style="{ left: positionPct }"></span>
-                <span class="player__mark" style="left:34%" title="polina"></span>
-                <span class="player__mark" style="left:79%;background:var(--live)" title="danya отстаёт"></span>
+                <span class="player__mark" style="left: 34%" title="Полина — тут сейчас все"></span>
+                <span class="player__mark" style="left: 79%; background: var(--live)" title="Даня отстаёт на 2 минуты"></span>
               </div>
             </div>
             <div class="player__controls">
@@ -303,7 +297,6 @@ onUnmounted(() => {
           <section class="chat" id="chatPanel" aria-labelledby="chatTitle">
             <div class="chat__head">
               <h3 id="chatTitle">Чат комнаты</h3>
-              <span class="mono"><span id="roomOnlineCount">{{ online.length }}</span> онлайн</span>
             </div>
             <div class="chat__body" id="chatBody" ref="chatBody" aria-live="polite">
               <template v-for="(message, index) in messages" :key="index">
